@@ -236,7 +236,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="message" class="panel"></div>
 <div id="combo"></div>
 <div id="hint" class="panel"></div>
-<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>J</kbd> 射擊 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
+<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>J</kbd>/<kbd>左鍵</kbd> 射擊 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
 
 <div id="touchUI">
  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
@@ -921,10 +921,17 @@ function gunHurt(n){
  if(gun.dead>0||gun.inv>0)return;gun.hp=Math.max(0,gun.hp-n);$("hurt").style.opacity="1";setTimeout(()=>$("hurt").style.opacity="0",160);Snd.noise(.2,.12,900);
  if(gun.hp<=0){gun.dead=3;gun.d++;mpPush({d:gun.d,kr:gun.kr});say("💥 你被擊倒了！−"+GUN.DEATH+" 分，3 秒後復活",2600);Snd.crash(10);}
 }
-function gunShoot(){
- if(!gun.on||gun.dead>0||gun.cool>0)return;gun.cool=.28;
+function gunPick(sx,sy){ // gunman closest to a screen point
+ let best=null,bd=90;const v=new T.Vector3();
+ for(const e of gun.en)if(e.alive){v.set(e.x,1.3,e.z).project(camera);if(v.z>1)continue;
+  const px=(v.x+1)/2*innerWidth,py=(1-v.y)/2*innerHeight,d=Math.hypot(px-sx,py-sy);if(d<bd){bd=d;best=e;}}
+ return best;}
+function gunShoot(sx,sy){
+ if(!gun.on||gun.dead>0||gun.cool>0)return;gun.cool=.28;gun.aim=.6;
  const me=focusPos(),fy=(driving?0:me.y)+1.3;let best=null,bd=GUN.RANGE;
- for(const e of gun.en)if(e.alive){const d=Math.hypot(e.x-me.x,e.z-me.z);if(d<bd){bd=d;best=e;}}
+ if(sx!==undefined){const c=gunPick(sx,sy);if(c&&Math.hypot(c.x-me.x,c.z-me.z)<GUN.RANGE*1.2)best=c;}
+ if(!best)for(const e of gun.en)if(e.alive){const d=Math.hypot(e.x-me.x,e.z-me.z);if(d<bd){bd=d;best=e;}}
+ if(best&&!driving)pState.heading=Math.atan2(best.x-me.x,best.z-me.z);
  let tx,tz,ty=fy;
  if(best){tx=best.x;tz=best.z;ty=1.3;best.hp--;best.hit=.15;
   if(best.hp<=0){best.alive=false;best.o.g.visible=false;gun.k++;mpPush({k:gun.k,kr:gun.kr});pop("🎯 擊倒槍手 +"+GUN.KILL);Snd.boing();}
@@ -934,11 +941,18 @@ function gunShoot(){
  const pa=gun.tracer.geometry.attributes.position;pa.setXYZ(0,me.x,fy,me.z);pa.setXYZ(1,tx,ty,tz);pa.needsUpdate=true;gun.tracer.visible=true;gun.tracerT=.08;
  Snd.tone(1400,.06,"square",.07,300);
 }
+function gunArm(dt){
+ const P=playerParts;if(!P)return;
+ if(!gun.myGun){gun.myGun=new T.Mesh(new T.BoxGeometry(.13,.16,.8),stdMat(0x1a1a1a,.4,.7));gun.myGun.position.set(0,-.6,.32);P.armR.add(gun.myGun);}
+ gun.myGun.visible=gun.on&&!driving;gun.aim=Math.max(0,(gun.aim||0)-dt);
+ if(gun.on&&!driving&&!flight){P.armR.rotation.x=gun.aim>0?-1.5:-.9;P.armR.rotation.z=0;}
+}
 function gunInput(inp){if(gun.dead>0){inp.mx=inp.my=inp.mag=0;inp.jump=inp.up=inp.down=inp.brake=false;}return inp;}
 function updateGun(dt){
  const {now,t,phase}=mpNow(),on=mp.mode==="gun"&&phase==="play"&&mp.joined&&mp.active.some(p=>p.me)&&!mp.home;
  if(on!==gun.on){gun.on=on;document.body.classList.toggle("gunmode",on);$("hpBox").style.display=on?"block":"none";
-  if(on&&!document.body.classList.contains("touch"))say("🔫 槍戰模式：按 J 射擊（自動瞄準最近的槍手）",3200);}
+  if(on&&!document.body.classList.contains("touch"))say("🔫 槍戰模式：點滑鼠左鍵（或按 J）開槍打槍手！點哪個就打哪個",3600);}
+ gunArm(dt);
  if(gun.tracer&&gun.tracerT>0){gun.tracerT-=dt;if(gun.tracerT<=0)gun.tracer.visible=false;}
  if(!on){for(const e of gun.en){e.alive=false;e.o.g.visible=false;}for(const b of gun.bul)scene.remove(b.m);gun.bul=[];$("deadMsg").style.display="none";
   if(gun.lastEn){gun.lastEn=0;mpPush({en:null});}gunRemote(dt);return;}
@@ -1595,6 +1609,10 @@ document.addEventListener("pointermove",e=>{
  const k=e.pointerType==="mouse"?.0055:.0075;
  camYaw-=dx*k;camPitch=clamp(camPitch+dy*k*.8,-.05,1.25);lastCamInput=worldTime;
 });
+const clickT=new Map();
+document.addEventListener("pointerdown",e=>{if(started&&e.target.tagName==="CANVAS"&&e.target.id!=="minimap"&&e.button===0)clickT.set(e.pointerId,{t:performance.now(),x:e.clientX,y:e.clientY});});
+document.addEventListener("pointerup",e=>{const c=clickT.get(e.pointerId);clickT.delete(e.pointerId);
+ if(c&&gun.on&&performance.now()-c.t<350&&Math.hypot(e.clientX-c.x,e.clientY-c.y)<10)gunShoot(e.clientX,e.clientY);});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
 document.addEventListener("pointerup",endPtr);document.addEventListener("pointercancel",endPtr);
 window.addEventListener("wheel",e=>{if(!started)return;camZoom=clamp(camZoom*(e.deltaY>0?1.08:.93),.55,1.9);},{passive:true});
