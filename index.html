@@ -199,7 +199,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
    <button data-q="auto">自動</button><button data-q="high">高</button><button data-q="medium">中</button><button data-q="low">低（省電）</button>
   </div>
   <div id="roomBox">
-   <div class="roomRow"><button class="btn" id="btnCreate">🏠 建立新房間</button></div>
+   <div class="roomRow"><button class="btn" id="btnCreate">🏠 建立新房間</button><button class="btn alt" id="btnSolo">🎮 單機模式</button></div>
    <div class="roomRow"><input id="mpRoom" inputmode="numeric" maxlength="4" placeholder="房間代碼" autocomplete="off" enterkeyhint="go"><button class="btn alt" id="btnJoin">加入房間</button></div>
    <div id="roomList"></div>
   </div>
@@ -210,7 +210,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
     <kbd>W A S D</kbd>／方向鍵 移動・<kbd>Shift</kbd> 跑步<br>
     <kbd>Space</kbd> 跳躍（開車時甩尾）・<kbd>E</kbd> 上／下車<br>
     <kbd>U</kbd> 飛行・<kbd>Space</kbd>/<kbd>1</kbd> 上升・<kbd>C</kbd>/<kbd>2</kbd> 下降<br>
-    <kbd>R</kbd> 叫車 <kbd>V</kbd> 換車・<kbd>H</kbd> 喇叭・<kbd>N</kbd> 日夜・<kbd>P</kbd>/<kbd>Esc</kbd> 暫停<br>
+    <kbd>R</kbd> 叫車・<kbd>H</kbd> 喇叭・<kbd>N</kbd> 日夜・<kbd>P</kbd>/<kbd>Esc</kbd> 暫停<br>
     滑鼠拖曳轉視角・滾輪縮放</div>
    <div><h3>📱 手機／平板</h3>
     左半邊螢幕：虛擬搖桿（推到底自動跑步）<br>
@@ -236,7 +236,6 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="banner" class="panel"></div>
 <div id="topbar">
  <claude-share></claude-share>
- <button class="ib panel" id="bGarage" title="車庫 (V)">🚙</button>
  <button class="ib panel" id="bDay" title="日夜切換 (N)">🌙</button>
  <button class="ib panel" id="bFull" title="全螢幕">⛶</button>
  <button class="ib panel" id="bMenu" title="暫停／設定 (P)">⏸</button>
@@ -245,7 +244,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="message" class="panel"></div>
 <div id="combo"></div>
 <div id="hint" class="panel"></div>
-<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>J</kbd>/<kbd>左鍵</kbd> 射擊 <kbd>R</kbd> 叫車 <kbd>V</kbd> 換車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
+<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>J</kbd>/<kbd>左鍵</kbd> 射擊 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
 
 <div id="touchUI">
  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
@@ -709,6 +708,36 @@ function vehFx(cp,dt,on){
  if(cp.rotor){cp.rotor.rotation.y+=dt*(on?28:3);if(cp.tail)cp.tail.rotation.x+=dt*(on?40:4);}
  if(cp.blink&&cp.blink.length){const ph=Math.floor(worldTime*6)%2;cp.blink.forEach(([m,c],i)=>m.color.setHex(on&&(i%2)===ph?c:0x333333));}
 }
+/* parked vehicles: random spots along the roads, the same spots for everyone */
+const PARK={PER:9,RANGE:200};const parked={vis:new Map(),taken:new Set(),mine:[]};
+function parkList(me){
+ const out=[],kinds=Object.keys(VEH),ccx=Math.floor(me.x/CELL),ccz=Math.floor(me.z/CELL);
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cx=ccx+dx,cz=ccz+dz;
+  for(let i=0;i<PARK.PER;i++){const u=h32(97,cx,cz,i),v=h32(98,cz,cx,i*7+1),w=h32(99,cx+cz,i,cx-cz);
+   const ax=w<.5,lane=Math.round((ax?cx*CELL+u*CELL:cz*CELL+v*CELL)/ROAD)*ROAD,along=(ax?cz*CELL:cx*CELL)+(ax?v:u)*CELL,side=(w*4%1)<.5?-4.6:4.6;
+   const x=ax?lane+side:along,z=ax?along:lane+side;
+   out.push({id:"v"+cx+"_"+cz+"_"+i,x,z,a:ax?(side>0?0:Math.PI):(side>0?Math.PI/2:-Math.PI/2),type:kinds[Math.floor(h32(100,cx,cz,i)*kinds.length)]});}}
+ return out;}
+function updateParked(){
+ if(!started)return;const me=focusPos();
+ for(const p of mp.active)if(!p.me&&Array.isArray(p.vk))for(const id of p.vk)if(typeof id==="string")parked.taken.add(id);
+ const keep=new Set();
+ for(const k of parkList(me)){if(parked.taken.has(k.id))continue;if(Math.hypot(k.x-me.x,k.z-me.z)>PARK.RANGE)continue;
+  let m=parked.vis.get(k.id);
+  if(!m){if(blocked(k.x,k.z,1.6))continue;const sc=carParts;const g=makeVehicle(k.type);const cp=carParts;carParts=sc;
+   if(cp.beamMat)cp.beamMat.opacity=0;g.position.set(k.x,0,k.z);g.rotation.y=k.a;m={g,cp,k};parked.vis.set(k.id,m);}
+  keep.add(k.id);vehFx(m.cp,0,false);}
+ for(const [id,m] of parked.vis)if(!keep.has(id)){scene.remove(m.g);m.g.traverse(x=>{if(x.geometry)x.geometry.dispose();});parked.vis.delete(id);}
+}
+function nearParked(){if(driving)return null;let best=null,bd=5.5;const p=player.position;
+ for(const m of parked.vis.values()){const d=Math.hypot(m.g.position.x-p.x,m.g.position.z-p.z);if(d<bd&&p.y<3){bd=d;best=m;}}
+ return best;}
+function takeParked(m){ // leave the old ride behind (it disappears) and take this one
+ scene.remove(car);car.traverse(x=>{if(x.geometry)x.geometry.dispose();});
+ car=m.g;carParts=m.cp;vehType=m.k.type;cState.angle=m.g.rotation.y;cState.alt=0;
+ parked.vis.delete(m.k.id);parked.taken.add(m.k.id);parked.mine.push(m.k.id);if(parked.mine.length>40)parked.mine.shift();
+ mpPush({vt:vehType,vk:parked.mine});
+}
 function setVehicle(t){
  if(!VEH[t])return;const old=car,sc=carParts;
  const nc=makeVehicle(t);nc.position.copy(old.position);nc.rotation.y=old.rotation.y;
@@ -804,14 +833,14 @@ function mpAdoptRestart(v){v=+v;if(isFinite(v)&&v>mp.rs&&v<=Date.now()+5000){mp.
 function mpIsHost(){const h=mp.active[0];return !!(h&&h.me);}
 function mpHostName(){const h=mp.active[0];return h?h.n:"";}
 function mpRestart(){if(!mpIsHost())return;mp.rs=Date.now()+3500;mpPush({rs:mp.rs});}
-function mpRoomPeers(){return mp.joined?mp.lobby.filter(q=>q.sameTab||(q.presence&&q.presence.rm===mp.code)):[];}
+function mpRoomPeers(){return mp.joined&&!mp.solo?mp.lobby.filter(q=>q.sameTab||(q.presence&&q.presence.rm===mp.code)):[];}
 async function mpEnterRoom(){
  mp.rd=false;mp.j=Date.now();mp.joined=true;mp.r=-1;mp.rs=0;mp.g=[];mp.lastCount=99;
  mp.R=mp.room;mp.peers=mpRoomPeers();
  for(const q of mp.peers)if(!q.sameTab)mpAdoptRestart(q.presence.rs);
  mpPush(mpFull());
 }
-function mpLeaveRoom(){mp.joined=false;mp.rs=0;mp.peers=[];mp.R=null;
+function mpLeaveRoom(){const wasSolo=mp.solo;mp.solo=false;mp.joined=false;if(wasSolo){mp.rs=0;mp.peers=[];mp.R=null;return;}mp.rs=0;mp.peers=[];mp.R=null;
  if(mp.room)mp.room.presence({rm:null,n:null,g:null,rs:null,r:null}).catch(()=>{});}
 function mpRooms(){const m=new Map();
  for(const q of mp.lobby){if(q.sameTab||q.kind!=="viewer")continue;const s=q.presence;if(!s||typeof s.rm!=="string"||!/^\d{4}$/.test(s.rm))continue;m.set(s.rm,(m.get(s.rm)||0)+1);}
@@ -822,7 +851,7 @@ function renderRooms(){
  for(const [code,n] of [...rooms].sort((a,b)=>b[1]-a[1])){const btn=document.createElement("button");btn.type="button";
   btn.textContent="房間 "+code+" · "+n+" 人"+(n>=MP.MAXP?"（已滿）":"");btn.disabled=n>=MP.MAXP;btn.addEventListener("click",()=>enterRoomCode(code));box.append(btn);}
 }
-function enterRoomCode(code){mp.code=code;startGame();}
+function enterRoomCode(code,solo){mp.solo=!!solo;mp.code=code;startGame();}
 function createRoom(){const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));enterRoomCode(code);}
 function joinTyped(){const c=$("mpRoom").value.replace(/\D/g,"").slice(0,4);
  if(c.length===4){if((mpRooms().get(c)||0)>=MP.MAXP){$("mpStatus").textContent="房間 "+c+" 已經滿 8 人了";return;}enterRoomCode(c);}
@@ -847,8 +876,8 @@ function mpGiftById(r,id){
 }
 function mpNear(r,p){const cx=Math.floor((p.x+CELL/2)/CELL),cz=Math.floor((p.z+CELL/2)/CELL),out=[];
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)out.push(...mpCell(r,cx+a,cz+b));return out;}
-function mpPush(p){if(mp.room&&mp.joined)mp.room.presence(p).catch(()=>{});}
-function mpFull(){const p=focusPos();return {rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
+function mpPush(p){if(mp.room&&mp.joined&&!mp.solo)mp.room.presence(p).catch(()=>{});}
+function mpFull(){const p=focusPos();return {vk:parked.mine,rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
 function mpPlayers(r){
  const list=[];
  for(const p of mp.peers){
@@ -858,7 +887,7 @@ function mpPlayers(r){
   list.push({key:p.peer,me:false,n:s.n.slice(0,8),c:(s.c|0)&7,j:num(s.j,0,9e15),g:s.r===r&&Array.isArray(s.g)?s.g.slice(0,200):[],
    x:num(s.x,-1.7e6,1.7e6)/10,y:num(s.y,0,3000)/10,z:num(s.z,-1.7e6,1.7e6)/10,h:num(s.h,-1e4,1e4)/100,m:(s.m|0)%3,a:num(s.a,-1e5,1e5)/100,
    md:s.md==="gun"?"gun":"gift",k:s.kr===r?num(s.k,0,999):0,d:s.kr===r?num(s.d,0,999):0,en:Array.isArray(s.en)?s.en.slice(0,6):[],rd:!!s.rd,hg:!!s.hg,dd:!!s.dd,vt:VEH[s.vt]?s.vt:"xmas",
-   sh:s.kr===r&&Array.isArray(s.sh)?s.sh.slice(-10):[],dk:s.kr===r&&Array.isArray(s.dk)?s.dk.slice(0,80).filter(x=>typeof x==="string"):[],pk:Array.isArray(s.pk)?s.pk.slice(-60):[]});
+   sh:s.kr===r&&Array.isArray(s.sh)?s.sh.slice(-10):[],dk:s.kr===r&&Array.isArray(s.dk)?s.dk.slice(0,80).filter(x=>typeof x==="string"):[],pk:Array.isArray(s.pk)?s.pk.slice(-60):[],vk:Array.isArray(s.vk)?s.vk.slice(-40):[]});
  }
  if(mp.joined){const p=focusPos();list.push({key:mp.myPeer,me:true,n:mp.name,c:mp.color,j:mp.j,g:mp.r===r?mp.g:[],x:p.x,y:p.y,z:p.z,md:mp.md,k:gun.kr===r?gun.k:0,d:gun.kr===r?gun.d:0,en:[],rd:mp.rd,hg:gun.has,dd:gun.dead>0,vt:vehType,sh:[],dk:gun.kr===r?gun.dk:[],pk:[]});}
  list.sort((a,b)=>a.j-b.j||(a.key<b.key?-1:1));
@@ -1195,14 +1224,15 @@ function updateMatch(dt){
  const wt=$("wait");
  if(show&&mp.joined&&phase==="wait"){
   wt.style.display="block";
-  $("wTitle").textContent="房間 "+mp.code+" · 等待集合（"+mp.active.length+"/"+MP.MAXP+"）";
+  $("wTitle").textContent=mp.solo?"🎮 單機模式":"房間 "+mp.code+" · 等待集合（"+mp.active.length+"/"+MP.MAXP+"）";
   const wl=$("wList");wl.textContent="";
   mp.active.forEach((p,i)=>{const c=document.createElement("span");const d=document.createElement("i");d.style.background=MP.CSS[p.c];
    const n=document.createElement("b");n.textContent=(i===0?"👑 ":(p.rd?"✅ ":"⏳ "))+p.n+(p.me?"（你）":"");c.append(d,n);wl.append(c);});
   const others=mp.active.slice(1),nReady=others.filter(p=>p.rd).length,allReady=others.length>0&&nReady===others.length;
-  const go=$("btnGo");go.disabled=!allReady;go.textContent=others.length===0?"⏳ 等待其他玩家加入…":allReady?"▶ 全員到齊，開始遊戲":"⏳ 等待準備（"+nReady+"/"+others.length+"）";
+  const go=$("btnGo");go.disabled=!allReady&&!mp.solo;go.textContent=mp.solo?"▶ 開始遊戲":others.length===0?"⏳ 等待其他玩家加入…":allReady?"▶ 全員到齊，開始遊戲":"⏳ 等待準備（"+nReady+"/"+others.length+"）";
   const rb=$("btnReady");rb.style.display=host?"none":"inline-block";rb.textContent=mp.rd?"✅ 已準備（點一下取消）":"✋ 我準備好了";rb.classList.toggle("alt",mp.rd);
   $("wHint").textContent=(mp.room&&mp.room.kind==="peer"?(mp.room.ready?"✅ 已連上房間（"+(mp.room.hub?"你的裝置負責轉送":"已連到房間")+"）　":"⏳ 連線中…　"):mp.room?"✅ 已連線（打開遊戲的人共 "+mpOnline()+" 位）　":"❌ 未連上多人連線，只有你看得到自己　")+(host?"人到齊後按「開始遊戲」，大家會一起倒數開局。":"等待房主 "+mpHostName()+" 開始遊戲…可以先在城市裡走走。")+"　把代碼 "+mp.code+" 告訴朋友就能加入。";
+  if(mp.solo)$("wHint").textContent="只有你自己，不會連線。選好模式按開始，倒數後就開始 5 分鐘比賽";
   $("btnGo").style.display=host?"inline-block":"none";
   $("modeRow").style.display=host?"flex":"none";for(const b of $("modeRow").children)b.setAttribute("aria-pressed",b.dataset.md===mp.mode);
   $("modeTxt").textContent=(mp.mode==="gun"?"🔫 槍戰模式：手槍要在地圖上撿，也有補血包；AI 槍手會追殺大家，玩家也能互相射擊。擊倒 +"+GUN.KILL+"，被擊倒 −"+GUN.DEATH:"🎁 禮物模式：5 分鐘內搶最多禮物");
@@ -1210,7 +1240,7 @@ function updateMatch(dt){
  $("restartMenu").style.display=host?"inline-block":"none";
  const ban=$("banner");let bt="";
  if(show&&mp.joined&&!mp.active.some(p=>p.me))bt="房間已滿 8 人，你正在觀戰，有空位會自動加入";
- else if(show&&!mp.room)bt="目前沒有連線，正在單人練習";
+ else if(show&&!mp.room&&!mp.solo)bt="目前沒有連線，正在單人練習";
  ban.textContent=bt;ban.style.display=bt?"block":"none";
  const res=$("result");
  if(show&&phase==="end"&&ranked.length){
@@ -1402,10 +1432,11 @@ function input(){
 }
 
 /* ---------- actions ---------- */
-function nearCar(){return !driving&&player.position.distanceTo(car.position)<5.5;}
+function nearCar(){return !driving&&(player.position.distanceTo(car.position)<5.5||!!nearParked());}
 function enterExit(){
  if(!driving){
-  if(!nearCar()){say("先靠近汽車（或按「叫車」）再上車！");return;}
+  if(!nearCar()){say("先靠近路邊的車子（或按「叫車」）再上車！");return;}
+  {const pm=nearParked();if(pm&&player.position.distanceTo(car.position)>=Math.hypot(pm.g.position.x-player.position.x,pm.g.position.z-player.position.z))takeParked(pm);}
   flight=false;driving=true;player.visible=false;cState.vx=cState.vz=0;cState.alt=car.position.y;document.body.classList.toggle("heli",!!VEH[vehType].fly);Snd.door();
   say(VEH[vehType].i+" 上車！"+(VEH[vehType].fly?"Space 上升、C 下降，上＝前進":"上＝油門，下＝煞車／倒車"));
  }else{
@@ -1554,7 +1585,8 @@ function updateHUD(dt){
  $("hArea").textContent="📍 "+Math.floor((p.x+HALF)/CHUNK)+","+Math.floor((p.z+HALF)/CHUNK);
  const h=$("hint"),touchMode=document.body.classList.contains("touch");let txt="";
  const nc=nearCar();$("tbCar").classList.toggle("glow",nc);
- if(nc&&!flight)txt=touchMode?"🚗 點「上車」開車":"🚗 按 E 上車";
+ if(nc&&!flight){const pm=nearParked(),v=pm&&player.position.distanceTo(car.position)>=Math.hypot(pm.g.position.x-player.position.x,pm.g.position.z-player.position.z)?VEH[pm.k.type]:VEH[vehType]||VEH.xmas;
+  txt=touchMode?v.i+" 點「上車」開"+v.n:v.i+" 按 E 開"+v.n;}
  else if(flight&&player.position.y>3&&roofAt(player.position.x,player.position.z)>0)txt=touchMode?"🏢 按「降落」停在屋頂":"🏢 按 U 降落在屋頂";
  h.style.display=txt?"block":"none";if(txt&&h.textContent!==txt)h.textContent=txt;
 }
@@ -1585,6 +1617,7 @@ function drawMinimap(dt){
  for(const v of mp.visible.slice(0,30))pin(v.x,v.z,v.type===2?5.5:4.2,v.type===2?"#b45cff":"#ffcf3f",v.type===2?"#fff":"#7a4b00");
  for(const p of mp.active){if(p.me)continue;const a=remotes.get(p.key);if(a)pin(a.vx,a.vz,4.6,MP.CSS[p.c],"#fff");}
  for(const e of gun.en)if(e.alive)pin(e.x,e.z,3.8,"#ff2a2a","#000");
+ for(const m of parked.vis.values()){const q=tx(m.g.position.x,m.g.position.z);if(Math.hypot(q[0]-R,q[1]-R)<R-4*dpr){g.fillStyle="#2d7ff0";g.fillRect(q[0]-3*dpr,q[1]-3*dpr,6*dpr,6*dpr);}}
  if(gun.on&&pick.near)for(const k of pick.near.slice(0,30))pin(k.x,k.z,k.type==="gun"?4.6:4,k.type==="gun"?"#ff8a00":"#3ddc84",k.type==="gun"?"#000":"#fff");
  if(!driving){const q=tx(car.position.x,car.position.z),dx=q[0]-R,dy=q[1]-R,d=Math.hypot(dx,dy);let qq=q;if(d>R-6*dpr)qq=[R+dx/d*(R-6*dpr),R+dy/d*(R-6*dpr)];
   g.fillStyle="#e2342b";g.fillRect(qq[0]-3.5*dpr,qq[1]-3.5*dpr,7*dpr,7*dpr);}
@@ -1601,7 +1634,7 @@ function frame(){
  const inp=gunInput(input());
  if(driving)updateCar(dt,inp);else updatePlayer(dt,inp);
  Snd.engine(driving,cState.fwd);
- updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateGun(dt);updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
+ updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateGun(dt);updateParked();updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
  updateHUD(dt);drawMinimap(dt);
  renderer.render(scene,camera);perfTick(dt);
 }
@@ -1657,17 +1690,17 @@ function startGame(){
 for(const id of ["qSeg","qSeg2"])$(id).addEventListener("click",e=>{const q=e.target.closest("button");if(q&&q.dataset.q)setQualityChoice(q.dataset.q);});
 $("start").addEventListener("click",startGame);
 $("restartNow").addEventListener("click",()=>{mpRestart();});
-$("btnGo").addEventListener("click",()=>{const o=mp.active.slice(1);if(o.length&&o.every(p=>p.rd))mpRestart();});
+$("btnGo").addEventListener("click",()=>{const o=mp.active.slice(1);if(mp.solo||(o.length&&o.every(p=>p.rd)))mpRestart();});
 function openGarage(){const L=$("garageList");L.textContent="";
  for(const [k,v] of Object.entries(VEH)){const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",k===vehType);
   const i=document.createElement("span");i.textContent=v.i;b.append(i,document.createTextNode(v.n));b.addEventListener("click",()=>setVehicle(k));L.append(b);}
  $("garage").style.display="block";}
-$("bGarage").addEventListener("click",()=>{if($("garage").style.display==="block")$("garage").style.display="none";else openGarage();});
 $("garageClose").addEventListener("click",()=>{$("garage").style.display="none";});
 $("btnReady").addEventListener("click",()=>{mp.rd=!mp.rd;mpPush({rd:mp.rd});Snd.tone(mp.rd?880:440,.1,"triangle",.12);});
 $("modeRow").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!mpIsHost())return;mp.md=b.dataset.md;mpPush({md:mp.md});});
 $("btnLeave").addEventListener("click",()=>{goHome();});
 $("btnCreate").addEventListener("click",createRoom);
+$("btnSolo").addEventListener("click",()=>enterRoomCode("單機",true));
 $("btnJoin").addEventListener("click",joinTyped);
 function goHome(){
  pause(false);mp.home=true;mpLeaveRoom();
@@ -1731,7 +1764,6 @@ window.addEventListener("keydown",e=>{
  else if(e.code==="Digit3"&&flight)toggleFlight();
  else if(e.code==="KeyJ")gunShoot();
  else if(e.code==="KeyR")summonCar();
- else if(e.code==="KeyV"){if($("garage").style.display==="block")$("garage").style.display="none";else openGarage();}
  else if(e.code==="KeyH")horn();
  else if(e.code==="KeyN")toggleDay();
  else if(e.code==="KeyM"){showMap=!showMap;store.set("map",showMap);$("minimap").style.display=showMap?"block":"none";syncOpts();}
