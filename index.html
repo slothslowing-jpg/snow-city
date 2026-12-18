@@ -156,6 +156,18 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 #wHint{font-size:13px;color:#cfe0eb}
 #wait .actions{margin-top:8px}
 #wait .btn{padding:10px 22px;font-size:16px}
+#modeRow{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;flex-wrap:wrap}
+#modeRow button{font:inherit;font-size:14px;font-weight:700;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px}
+#modeRow button[aria-pressed=true]{background:#2bc27f;border-color:#fff}
+#modeTxt{font-size:14px;font-weight:700;color:#ffd76a;margin:2px 0 6px}
+#hpBox{display:none;margin-top:3px}
+#hpBar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px;width:150px;max-width:100%}
+#hpFill{height:100%;width:100%;background:#2bc27f;transition:width .15s}
+#hurt{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(220,0,0,.55));opacity:0;transition:opacity .25s}
+#deadMsg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;padding:14px 22px;font-size:20px;font-weight:900;text-align:center;display:none;pointer-events:none}
+#tbShoot{width:80px;height:80px;right:calc(18px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));background:rgba(200,30,40,.7)}
+body.touch.playing.gunmode #tbShoot{display:flex}
+@media (max-height:430px){#tbShoot{width:68px;height:68px;bottom:calc(184px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}}
 #banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;padding:7px 14px;font-size:13.5px;display:none;pointer-events:none;max-width:92vw;text-align:center}
 #topbar claude-share{--claude-height:42px;--claude-radius:12px}
 @media (max-width:760px),(max-height:520px){#mTimer{font-size:17px;padding:4px 12px}#message{top:calc(50px + env(safe-area-inset-top))}}
@@ -168,7 +180,7 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
   <h1>雪境方城</h1>
   <h2>8 人連線禮物大戰 · 一局 5 分鐘</h2>
   <p>和朋友在下雪的方塊城市裡步行、開車、飛上屋頂搶禮物！5 分鐘後禮物最多的人獲勝。</p>
-  <div class="mpRules"><span>🎁 禮物 +1</span><span>⭐ 金禮物 +3</span><span>🎯 指定玩家禮物包：吃到隨機搶走那位玩家 1～3 個禮物</span></div>
+  <div class="mpRules"><span>🎁 禮物 +1</span><span>⭐ 金禮物 +3</span><span>🎯 指定玩家禮物包：吃到隨機搶走那位玩家 1～3 個禮物</span><span>🔫 槍戰模式：AI 槍手追殺，擊倒 +2、被擊倒 −2</span></div>
   <div id="mpForm">
    <input id="mpName" maxlength="8" placeholder="輸入你的暱稱" autocomplete="off" enterkeyhint="go">
    <div id="mpColors" role="group" aria-label="選擇外套顏色"></div>
@@ -206,11 +218,12 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
  <div class="title">❄️ 雪境方城</div>
  <div class="row"><span id="hMode">🚶 步行</span><span id="hSpeedBox"><b id="hSpeed">0</b> km/h</span></div>
  <div class="row"><span>🎁 我的禮物 <b id="hGifts">0</b></span><span>🤖 <b id="hBounce">0</b></span><span id="hArea">📍 0,0</span></div>
+ <div id="hpBox">❤️ <b id="hpNum">100</b>　🎯 擊倒 <b id="hKills">0</b><div id="hpBar"><div id="hpFill"></div></div></div>
  <div id="hFps"></div>
  <div id="board"></div>
 </div>
 <div id="mTimer" class="panel">5:00</div>
-<div id="wait" class="panel"><div id="wTitle"></div><div id="wList"></div><div id="wHint"></div>
+<div id="wait" class="panel"><div id="wTitle"></div><div id="modeRow"><button type="button" data-md="gift">🎁 禮物模式</button><button type="button" data-md="gun">🔫 槍戰模式</button></div><div id="modeTxt"></div><div id="wList"></div><div id="wHint"></div>
  <div class="actions"><button class="btn" id="btnGo">▶ 開始遊戲</button><button class="btn alt" id="btnLeave">🏠 離開房間</button></div></div>
 <div id="banner" class="panel"></div>
 <div id="topbar">
@@ -223,7 +236,7 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 <div id="message" class="panel"></div>
 <div id="combo"></div>
 <div id="hint" class="panel"></div>
-<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
+<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>J</kbd> 射擊 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
 
 <div id="touchUI">
  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
@@ -247,6 +260,10 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="actions"><button class="btn" id="restartNow">🔄 再來一局</button><button class="btn alt" id="homeRes">🏠 回到首頁</button></div>
  </div>
 </div>
+
+<div id="hurt"></div>
+<div id="deadMsg" class="panel"></div>
+<button class="tb" id="tbShoot" data-act="shoot"><span>🔫</span>射擊</button>
 
 <div id="menu" class="overlay">
  <div class="card panel">
@@ -689,7 +706,7 @@ const MP={CYC:320000,PLAY:300000,MAXP:8,ARENA:190,
  COLORS:[0xe23b3b,0x2f86e0,0xf2b822,0x2fae63,0xa35be6,0xff8a2a,0xff6fb5,0x2ccfc0],
  CSS:["#e23b3b","#2f86e0","#f2b822","#2fae63","#a35be6","#ff8a2a","#ff6fb5","#2ccfc0"]};
 const mp={room:null,myPeer:"me",peers:[],joined:false,name:"",color:0,j:0,r:-1,g:[],active:[],list:[],own:new Map(),scores:new Map(),
- visible:[],rs:0,R:null,code:"",lobby:[],lastCount:99,lastPush:0,lastFinal:-1,seen:new Set(),seenR:-1,stunUntil:0};
+ visible:[],md:"gift",mode:"gift",rs:0,R:null,code:"",lobby:[],lastCount:99,lastPush:0,lastFinal:-1,seen:new Set(),seenR:-1,stunUntil:0};
 {const s=store.get("mp",{});if(typeof s.n==="string")mp.name=s.n.slice(0,8);mp.color=(s.c|0)&7;}
 function mpNow(){const now=Date.now();
  if(!(mp.rs>0))return {now,r:-1,t:-1,phase:"wait"};
@@ -742,7 +759,7 @@ function mpGiftById(r,id){
 function mpNear(r,p){const cx=Math.floor((p.x+CELL/2)/CELL),cz=Math.floor((p.z+CELL/2)/CELL),out=[];
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)out.push(...mpCell(r,cx+a,cz+b));return out;}
 function mpPush(p){if(mp.room&&mp.joined)mp.room.presence(p).catch(()=>{});}
-function mpFull(){const p=focusPos();return {rm:mp.code,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
+function mpFull(){const p=focusPos();return {rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
 function mpPlayers(r){
  const list=[];
  for(const p of mp.peers){
@@ -750,9 +767,10 @@ function mpPlayers(r){
   if(!s||typeof s.n!=="string"||!s.n.trim())continue;
   const num=(v,lo,hi)=>{v=+v;return isFinite(v)?clamp(v,lo,hi):0;};
   list.push({key:p.peer,me:false,n:s.n.slice(0,8),c:(s.c|0)&7,j:num(s.j,0,9e15),g:s.r===r&&Array.isArray(s.g)?s.g.slice(0,200):[],
-   x:num(s.x,-1.7e6,1.7e6)/10,y:num(s.y,0,3000)/10,z:num(s.z,-1.7e6,1.7e6)/10,h:num(s.h,-1e4,1e4)/100,m:(s.m|0)%3,a:num(s.a,-1e5,1e5)/100});
+   x:num(s.x,-1.7e6,1.7e6)/10,y:num(s.y,0,3000)/10,z:num(s.z,-1.7e6,1.7e6)/10,h:num(s.h,-1e4,1e4)/100,m:(s.m|0)%3,a:num(s.a,-1e5,1e5)/100,
+   md:s.md==="gun"?"gun":"gift",k:s.kr===r?num(s.k,0,999):0,d:s.kr===r?num(s.d,0,999):0,en:Array.isArray(s.en)?s.en.slice(0,6):[]});
  }
- if(mp.joined){const p=focusPos();list.push({key:mp.myPeer,me:true,n:mp.name,c:mp.color,j:mp.j,g:mp.r===r?mp.g:[],x:p.x,y:p.y,z:p.z});}
+ if(mp.joined){const p=focusPos();list.push({key:mp.myPeer,me:true,n:mp.name,c:mp.color,j:mp.j,g:mp.r===r?mp.g:[],x:p.x,y:p.y,z:p.z,md:mp.md,k:gun.kr===r?gun.k:0,d:gun.kr===r?gun.d:0,en:[]});}
  list.sort((a,b)=>a.j-b.j||(a.key<b.key?-1:1));
  return list;
 }
@@ -771,6 +789,7 @@ function mpScores(active,own,r){
  for(const id of ids){const w=own.get(id),g=mpGiftById(r,id);if(!s.has(w.key))continue;
   if(g.type===2){if(w.target&&s.has(w.target)&&w.target!==w.key){const take=Math.min(w.amt,Math.max(0,s.get(w.target)));s.set(w.target,s.get(w.target)-take);s.set(w.key,s.get(w.key)+take);}}
   else s.set(w.key,s.get(w.key)+(g.type===1?3:1));}
+ for(const p of active)if(p.k||p.d)s.set(p.key,Math.max(0,s.get(p.key)+GUN.KILL*p.k-GUN.DEATH*p.d)); // gunfight: kills and knock-downs
  return s;
 }
 function mpTarget(g){const a=mp.active;if(a.length<2)return null;return a[g.pick%a.length];}
@@ -875,6 +894,99 @@ function updateRemotes(dt){
  for(const [k,a] of remotes)if(!keep.has(k)){dropAvatar(a);remotes.delete(k);}
 }
 
+
+/* ---------- gunfight mode: AI gunmen hunt every player ---------- */
+const GUN={MAXE:5,HP:100,DMG:12,KILL:2,DEATH:2,RANGE:40,SPEED:4.8};
+const gun={hp:100,dead:0,inv:0,k:0,d:0,kr:-1,en:[],bul:[],cool:0,spawnT:0,lastEn:0,rem:new Map(),tracer:null,tracerT:0,on:false};
+function makeGunman(){
+ const keep=playerParts,g=makePlayer(0x2b3038),parts=playerParts;playerParts=keep;
+ const gunM=new T.Mesh(new T.BoxGeometry(.13,.16,.8),stdMat(0x111111,.4,.7));gunM.position.set(0,-.6,.32);parts.armR.add(gunM);
+ const visor=new T.Mesh(new T.BoxGeometry(.44,.09,.06),new T.MeshBasicMaterial({color:C(0xff2a2a)}));visor.position.set(0,1.8,.25);parts.body.add(visor);
+ parts.armR.rotation.x=-1.35;g.visible=false;return {g,parts};
+}
+const bulGeo=()=>gun._bg||(gun._bg=new T.SphereGeometry(.16,8,6)),bulMat=()=>gun._bm||(gun._bm=new T.MeshBasicMaterial({color:C(0xffb020)}));
+function gunSpawn(me){
+ let e=gun.en.find(x=>!x.alive);if(!e){if(gun.en.length>=GUN.MAXE)return;e={o:makeGunman(),anim:0};gun.en.push(e);}
+ for(let k=0;k<12;k++){const a=Math.random()*Math.PI*2,d=32+Math.random()*18,x=me.x+Math.cos(a)*d,z=me.z+Math.sin(a)*d;
+  if(!blocked(x,z,.6)){Object.assign(e,{x,z,h:0,hp:3,alive:true,fire:1.5+Math.random()*1.5,stuck:0});e.o.g.visible=true;e.o.g.position.set(x,0,z);return;}}
+}
+function gunFire(e,me){
+ const tx=me.x,ty=(driving?0:me.y)+1.2,tz=me.z,fx=e.x+Math.sin(e.h)*.6,fz=e.z+Math.cos(e.h)*.6;
+ const d=Math.hypot(tx-fx,ty-1.35,tz-fz)||1,spd=30,spread=.05;
+ const m=new T.Mesh(bulGeo(),bulMat());m.position.set(fx,1.35,fz);scene.add(m);
+ gun.bul.push({m,vx:(tx-fx)/d*spd+(Math.random()-.5)*spd*spread,vy:(ty-1.35)/d*spd,vz:(tz-fz)/d*spd+(Math.random()-.5)*spd*spread,life:0});
+ Snd.tone(180,.08,"square",.05,90);
+}
+function gunHurt(n){
+ if(gun.dead>0||gun.inv>0)return;gun.hp=Math.max(0,gun.hp-n);$("hurt").style.opacity="1";setTimeout(()=>$("hurt").style.opacity="0",160);Snd.noise(.2,.12,900);
+ if(gun.hp<=0){gun.dead=3;gun.d++;mpPush({d:gun.d,kr:gun.kr});say("💥 你被擊倒了！−"+GUN.DEATH+" 分，3 秒後復活",2600);Snd.crash(10);}
+}
+function gunShoot(){
+ if(!gun.on||gun.dead>0||gun.cool>0)return;gun.cool=.28;
+ const me=focusPos(),fy=(driving?0:me.y)+1.3;let best=null,bd=GUN.RANGE;
+ for(const e of gun.en)if(e.alive){const d=Math.hypot(e.x-me.x,e.z-me.z);if(d<bd){bd=d;best=e;}}
+ let tx,tz,ty=fy;
+ if(best){tx=best.x;tz=best.z;ty=1.3;best.hp--;best.hit=.15;
+  if(best.hp<=0){best.alive=false;best.o.g.visible=false;gun.k++;mpPush({k:gun.k,kr:gun.kr});pop("🎯 擊倒槍手 +"+GUN.KILL);Snd.boing();}
+  else Snd.tone(900,.05,"square",.06);}
+ else{const h=driving?cState.angle:pState.heading;tx=me.x+Math.sin(h)*30;tz=me.z+Math.cos(h)*30;}
+ if(!gun.tracer){gun.tracer=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:C(0xfff2a0)}));gun.tracer.frustumCulled=false;scene.add(gun.tracer);}
+ const pa=gun.tracer.geometry.attributes.position;pa.setXYZ(0,me.x,fy,me.z);pa.setXYZ(1,tx,ty,tz);pa.needsUpdate=true;gun.tracer.visible=true;gun.tracerT=.08;
+ Snd.tone(1400,.06,"square",.07,300);
+}
+function gunInput(inp){if(gun.dead>0){inp.mx=inp.my=inp.mag=0;inp.jump=inp.up=inp.down=inp.brake=false;}return inp;}
+function updateGun(dt){
+ const {now,t,phase}=mpNow(),on=mp.mode==="gun"&&phase==="play"&&mp.joined&&mp.active.some(p=>p.me)&&!mp.home;
+ if(on!==gun.on){gun.on=on;document.body.classList.toggle("gunmode",on);$("hpBox").style.display=on?"block":"none";
+  if(on&&!document.body.classList.contains("touch"))say("🔫 槍戰模式：按 J 射擊（自動瞄準最近的槍手）",3200);}
+ if(gun.tracer&&gun.tracerT>0){gun.tracerT-=dt;if(gun.tracerT<=0)gun.tracer.visible=false;}
+ if(!on){for(const e of gun.en){e.alive=false;e.o.g.visible=false;}for(const b of gun.bul)scene.remove(b.m);gun.bul=[];$("deadMsg").style.display="none";
+  if(gun.lastEn){gun.lastEn=0;mpPush({en:null});}gunRemote(dt);return;}
+ if(gun.kr!==mp.r){gun.kr=mp.r;gun.k=0;gun.d=0;gun.hp=GUN.HP;gun.dead=0;gun.inv=0;mpPush({k:0,d:0,kr:mp.r});}
+ const me=focusPos(),my=(driving?0:me.y);
+ gun.cool-=dt;gun.inv=Math.max(0,gun.inv-dt);
+ if(keys.KeyJ||touch.hold.shoot)gunShoot();
+ // dead: count down, then come back nearby with a moment of protection
+ if(gun.dead>0){gun.dead-=dt;const dm=$("deadMsg");dm.style.display="block";dm.textContent="💥 被擊倒了！"+Math.max(1,Math.ceil(gun.dead))+" 秒後復活";
+  if(gun.dead<=0){gun.dead=0;gun.hp=GUN.HP;gun.inv=2.5;dm.style.display="none";
+   if(!driving){for(let k=0;k<10;k++){const a=Math.random()*6.28,x=me.x+Math.cos(a)*25,z=me.z+Math.sin(a)*25;if(!blocked(x,z,.5)){player.position.set(x,0,z);break;}}}
+   for(const e of gun.en){e.alive=false;e.o.g.visible=false;}say("✨ 復活！2 秒內無敵",1600);}}
+ // more gunmen as the match goes on: 2 at the start, up to 5
+ const want=Math.min(GUN.MAXE,2+Math.floor(t/60000));let alive=0;for(const e of gun.en)if(e.alive)alive++;
+ gun.spawnT-=dt;if(alive<want&&gun.spawnT<=0&&gun.dead<=0){gunSpawn(me);gun.spawnT=3;}
+ for(const e of gun.en){if(!e.alive)continue;
+  const dx=me.x-e.x,dz=me.z-e.z,d=Math.hypot(dx,dz);
+  if(d>90){e.alive=false;e.o.g.visible=false;continue;}
+  let want=Math.atan2(dx,dz);
+  if(d>7&&gun.dead<=0){let moved=false;
+   for(const off of [0,.7,-.7,1.4,-1.4]){const a=want+off+(e.stuck>0?1.6:0),nx=e.x+Math.sin(a)*GUN.SPEED*dt,nz=e.z+Math.cos(a)*GUN.SPEED*dt;
+    if(!blocked(nx,nz,.45)){e.x=nx;e.z=nz;moved=true;break;}}
+   if(!moved)e.stuck=1;else e.stuck=Math.max(0,(e.stuck||0)-dt);e.anim+=dt*10;}
+  e.h=want;e.fire-=dt;
+  if(e.fire<=0&&d<GUN.RANGE*.9&&gun.dead<=0&&my<25){gunFire(e,me);e.fire=1.3+Math.random()*1.3;}
+  const P=e.o.parts,sw=Math.sin(e.anim)*.6;P.legL.rotation.x=sw;P.legR.rotation.x=-sw;P.armL.rotation.x=-sw*.6;
+  e.o.g.position.set(e.x,0,e.z);e.o.g.rotation.y=e.h;e.hit=Math.max(0,(e.hit||0)-dt);P.body.position.x=e.hit>0?(Math.random()-.5)*.12:0;}
+ // bullets
+ for(let i=gun.bul.length-1;i>=0;i--){const b=gun.bul[i];b.life+=dt;const pp=b.m.position;
+  pp.x+=b.vx*dt;pp.y+=b.vy*dt;pp.z+=b.vz*dt;
+  const hit=Math.hypot(pp.x-me.x,pp.z-me.z)<(driving?2.2:.9)&&pp.y>my-.2&&pp.y<my+(driving?2.4:2.2);
+  if(hit)gunHurt(driving?Math.round(GUN.DMG*.6):GUN.DMG);
+  if(hit||b.life>2.2||pp.y<0||blocked(pp.x,pp.z,.05,pp.y)){scene.remove(b.m);gun.bul.splice(i,1);}}
+ // HUD and share my gunmen so others can see them
+ $("hpNum").textContent=Math.ceil(gun.hp);$("hKills").textContent=gun.k;const f=$("hpFill");f.style.width=gun.hp+"%";f.style.background=gun.hp>50?"#2bc27f":gun.hp>25?"#f2b822":"#e23b3b";
+ if(now-gun.lastEn>200){gun.lastEn=now;mpPush({en:gun.en.filter(e=>e.alive).map(e=>[Math.round(e.x*10),Math.round(e.z*10),Math.round(e.h*100)])});}
+ gunRemote(dt);
+}
+function gunRemote(dt){ // other players' gunmen (shown, not dangerous to you)
+ const keep=new Set(),me=focusPos();
+ for(const p of mp.active){if(p.me||p.md!=="gun"||!gun.on)continue;
+  p.en.forEach((v,i)=>{if(!Array.isArray(v))return;const x=(+v[0]||0)/10,z=(+v[1]||0)/10;if(Math.hypot(x-me.x,z-me.z)>110||keep.size>=15)return;
+   const key=p.key+"#"+i;keep.add(key);let r=gun.rem.get(key);if(!r){r={o:makeGunman(),x,z,anim:0};gun.rem.set(key,r);}
+   const k=Math.min(1,dt*8),ox=r.x;r.x+=(x-r.x)*k;r.z+=(z-r.z)*k;r.anim+=Math.abs(r.x-ox)>.001?dt*10:0;
+   r.o.g.visible=true;r.o.g.position.set(r.x,0,r.z);r.o.g.rotation.y=(+v[2]||0)/100;const sw=Math.sin(r.anim)*.6;r.o.parts.legL.rotation.x=sw;r.o.parts.legR.rotation.x=-sw;});}
+ for(const [k,r] of gun.rem)if(!keep.has(k)){scene.remove(r.o.g);r.o.g.traverse(x=>{if(x.geometry)x.geometry.dispose();});gun.rem.delete(k);}
+}
+
 /* ---------- match flow: claims, scores, timer, results ---------- */
 let mpHud=0;
 function updateMatch(dt){
@@ -883,6 +995,7 @@ function updateMatch(dt){
  if(mp.seenR!==r){mp.seenR=r;mp.seen.clear();}
  mp.list=mpPlayers(r);mp.active=mp.list.slice(0,MP.MAXP);
  mp.own=mpOwners(mp.active,r);mp.scores=mpScores(mp.active,mp.own,r);
+ {const h=mp.active[0];const m=h?(h.me?mp.md:h.md):"gift";if(m!==mp.mode){mp.mode=m;if(started&&mp.joined&&!mp.home)say(m==="gun"?"🔫 房主選了槍戰模式":"🎁 房主選了禮物模式",2000);}}
  // countdown 3, 2, 1, go
  if(started&&mp.joined){const c=phase==="count"?Math.ceil(-t/1000):phase==="play"&&t<1500?0:99;
   if(c!==mp.lastCount){if(c>0&&c<=3){pop("⏳ "+c);Snd.tone(660,.15,"triangle",.18);}else if(c===0){pop("🎁 開始搶禮物！");Snd.collect();}mp.lastCount=c;}}
@@ -918,6 +1031,8 @@ function updateMatch(dt){
    const n=document.createElement("b");n.textContent=(i===0?"👑 ":"")+p.n+(p.me?"（你）":"");c.append(d,n);wl.append(c);});
   $("wHint").textContent=(mp.room&&mp.room.kind==="peer"?(mp.room.ready?"✅ 已連上房間（"+(mp.room.hub?"你的裝置負責轉送":"已連到房間")+"）　":"⏳ 連線中…　"):mp.room?"✅ 已連線（打開遊戲的人共 "+mpOnline()+" 位）　":"❌ 未連上多人連線，只有你看得到自己　")+(host?"人到齊後按「開始遊戲」，大家會一起倒數開局。":"等待房主 "+mpHostName()+" 開始遊戲…可以先在城市裡走走。")+"　把代碼 "+mp.code+" 告訴朋友就能加入。";
   $("btnGo").style.display=host?"inline-block":"none";
+  $("modeRow").style.display=host?"flex":"none";for(const b of $("modeRow").children)b.setAttribute("aria-pressed",b.dataset.md===mp.mode);
+  $("modeTxt").textContent=(mp.mode==="gun"?"🔫 槍戰模式：搶禮物之外，AI 槍手會追殺每位玩家，擊倒槍手 +"+GUN.KILL+"，被擊倒 −"+GUN.DEATH:"🎁 禮物模式：5 分鐘內搶最多禮物");
  }else wt.style.display="none";
  $("restartMenu").style.display=host?"inline-block":"none";
  const ban=$("banner");let bt="";
@@ -1292,6 +1407,7 @@ function drawMinimap(dt){
   if(edge)q=[R+dx/d*(R-7*dpr),R+dy/d*(R-7*dpr)];g.beginPath();g.arc(q[0],q[1],(edge?rad*.7:rad)*dpr,0,7);g.fillStyle=fill;g.fill();g.lineWidth=1.2*dpr;g.strokeStyle=stroke;g.stroke();};
  for(const v of mp.visible.slice(0,30))pin(v.x,v.z,v.type===2?5.5:4.2,v.type===2?"#b45cff":"#ffcf3f",v.type===2?"#fff":"#7a4b00");
  for(const p of mp.active){if(p.me)continue;const a=remotes.get(p.key);if(a)pin(a.vx,a.vz,4.6,MP.CSS[p.c],"#fff");}
+ for(const e of gun.en)if(e.alive)pin(e.x,e.z,3.8,"#ff2a2a","#000");
  if(!driving){const q=tx(car.position.x,car.position.z),dx=q[0]-R,dy=q[1]-R,d=Math.hypot(dx,dy);let qq=q;if(d>R-6*dpr)qq=[R+dx/d*(R-6*dpr),R+dy/d*(R-6*dpr)];
   g.fillStyle="#e2342b";g.fillRect(qq[0]-3.5*dpr,qq[1]-3.5*dpr,7*dpr,7*dpr);}
  const head=driving?cState.angle:pState.heading,rel=head-camYaw;
@@ -1304,10 +1420,10 @@ function drawMinimap(dt){
 function frame(){
  if(!running)return;requestAnimationFrame(frame);
  const dt=Math.min(clock.getDelta(),.05);worldTime+=dt;
- const inp=input();
+ const inp=gunInput(input());
  if(driving)updateCar(dt,inp);else updatePlayer(dt,inp);
  Snd.engine(driving,cState.fwd);
- updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
+ updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateGun(dt);updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
  updateHUD(dt);drawMinimap(dt);
  renderer.render(scene,camera);perfTick(dt);
 }
@@ -1364,6 +1480,7 @@ for(const id of ["qSeg","qSeg2"])$(id).addEventListener("click",e=>{const q=e.ta
 $("start").addEventListener("click",startGame);
 $("restartNow").addEventListener("click",()=>{mpRestart();});
 $("btnGo").addEventListener("click",()=>{mpRestart();});
+$("modeRow").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!mpIsHost())return;mp.md=b.dataset.md;mpPush({md:mp.md});});
 $("btnLeave").addEventListener("click",()=>{goHome();});
 $("btnCreate").addEventListener("click",createRoom);
 $("btnJoin").addEventListener("click",joinTyped);
@@ -1456,7 +1573,7 @@ zone.addEventListener("pointerup",endStick);zone.addEventListener("pointercancel
 
 // touch buttons
 for(const b of document.querySelectorAll(".tb")){
- const act=b.dataset.act,hold=["jump","up","down","brake"].includes(act);
+ const act=b.dataset.act,hold=["jump","up","down","brake","shoot"].includes(act);
  b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add("down");Snd.resume();if(!running)return;
   if(hold)touch.hold[act]=true;else if(act==="car")enterExit();else if(act==="fly")toggleFlight();else if(act==="horn")horn();else if(act==="summon")summonCar();});
  const up=e=>{b.classList.remove("down");if(hold)touch.hold[act]=false;};
@@ -1483,7 +1600,7 @@ document.addEventListener("pointerup",endPtr);document.addEventListener("pointer
 window.addEventListener("wheel",e=>{if(!started)return;camZoom=clamp(camZoom*(e.deltaY>0?1.08:.93),.55,1.9);},{passive:true});
 document.addEventListener("contextmenu",e=>{if(started)e.preventDefault();});
 
-window.__game={mp,remotes,get state(){return {started,running,driving,flight,giftsGot,bounced,qLevel,chunks:chunks.size,fps:fpsNow,
+window.__game={mp,remotes,gun,get state(){return {started,running,driving,flight,giftsGot,bounced,qLevel,chunks:chunks.size,fps:fpsNow,
  calls:renderer&&renderer.info.render.calls,tris:renderer&&renderer.info.render.triangles,pos:focusPos&&player?focusPos().toArray():null};},
  keys,enterExit,tp(){player.position.copy(car.position);player.position.x-=2;},get dayT(){return dayT;},toggleFlight,summonCar,toggleDay,setQualityChoice,pause,resume};
 })();
