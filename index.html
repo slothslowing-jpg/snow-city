@@ -172,6 +172,8 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 #hpBar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px;width:150px;max-width:100%}
 #hpFill{height:100%;width:100%;background:#2bc27f;transition:width .15s}
 #hurt{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(220,0,0,.55));opacity:0;transition:opacity .25s}
+#aimMark{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #ff3b3b;border-radius:50%;z-index:5;pointer-events:none;display:none;box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 2px rgba(0,0,0,.25)}
+#aimMark:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#ff3b3b;border-radius:50%}
 #deadMsg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;padding:14px 22px;font-size:20px;font-weight:900;text-align:center;display:none;pointer-events:none}
 #tbShoot{width:80px;height:80px;right:calc(18px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));background:rgba(200,30,40,.7)}
 body.touch.playing.gunmode #tbShoot{display:flex}
@@ -272,6 +274,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 </div>
 
 <div id="hurt"></div>
+<div id="aimMark"></div>
 <div id="garage" class="panel"><div class="gt">🚙 車庫：選一台車</div><div id="garageList"></div><button class="btn alt" id="garageClose">關閉</button></div>
 <div id="deadMsg" class="panel"></div>
 <button class="tb" id="tbShoot" data-act="shoot"><span>🔫</span>射擊</button>
@@ -1056,6 +1059,17 @@ function gunTargets(){ // everything I can shoot: AI gunmen + other players
  const out=[];for(const e of gun.en)if(e.alive)out.push({kind:"ai",e,x:e.x,y:0,z:e.z});
  for(const p of mp.active){if(p.me||p.dd||mp.mode!=="gun")continue;const a=remotes.get(p.key);if(!a||!a.init)continue;out.push({kind:"pl",p,x:a.vx,y:a.vy,z:a.vz});}
  return out;}
+function gunAimTarget(me,tg){ // target in front of the camera: smallest angle within a cone, else a very close one
+ tg=tg||gunTargets();let best=null,bs=1e9;
+ for(const o of tg){const dx=o.x-me.x,dz=o.z-me.z,d=Math.hypot(dx,dz);if(d>GUN.RANGE||d<.3)continue;
+  let da=Math.atan2(dx,dz)-camYaw;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));
+  const ok=da<.45||(d<8&&da<1.2);if(!ok)continue;const sc=da*20+d*.15;if(sc<bs){bs=sc;best=o;}}
+ return best;}
+function gunMarker(){const el=$("aimMark");
+ if(!gun.on||!gun.has||gun.dead>0){el.style.display="none";return;}
+ const me=focusPos(),o=gunAimTarget(me);if(!o){el.style.display="none";return;}
+ const v=new T.Vector3(o.x,o.y+1.2,o.z).project(camera);if(v.z>1){el.style.display="none";return;}
+ el.style.display="block";el.style.left=((v.x+1)/2*innerWidth)+"px";el.style.top=((1-v.y)/2*innerHeight)+"px";}
 function gunShoot(sx,sy){
  if(!gun.on||gun.dead>0||gun.cool>0)return;
  if(!gun.has||gun.ammo<=0){if(!gun.warnT||worldTime-gun.warnT>1.5){gun.warnT=worldTime;say(gun.has?"🔫 沒子彈了！再撿一把手槍補子彈":"🔫 你還沒有槍！先去撿地上發光的手槍（小地圖橘點）",2200);}return;}
@@ -1063,16 +1077,17 @@ function gunShoot(sx,sy){
  const me=focusPos(),fy=me.y+1.3,tg=gunTargets();let best=null,bd=GUN.RANGE;
  if(sx!==undefined){let sd=90;const v=new T.Vector3();for(const o of tg){v.set(o.x,o.y+1.3,o.z).project(camera);if(v.z>1)continue;
    const d=Math.hypot((v.x+1)/2*innerWidth-sx,(1-v.y)/2*innerHeight-sy);if(d<sd&&Math.hypot(o.x-me.x,o.z-me.z)<GUN.RANGE*1.2){sd=d;best=o;}}}
- if(!best)for(const o of tg){const d=Math.hypot(o.x-me.x,o.z-me.z);if(d<bd){bd=d;best=o;}}
- if(best&&!driving)pState.heading=Math.atan2(best.x-me.x,best.z-me.z);
+ if(!best)best=gunAimTarget(me,tg);void bd;
+ const aimH=best?Math.atan2(best.x-me.x,best.z-me.z):camYaw;
+ if(!driving){pState.heading=aimH;player.rotation.y=aimH;}
  let tx,tz,ty=fy;
  if(best&&best.kind==="pl"){tx=best.x;tz=best.z;ty=best.y+1.3;gun.seq++;gun.sh.push([gun.seq,best.p.key]);if(gun.sh.length>10)gun.sh.shift();mpPush({sh:gun.sh,kr:gun.kr});Snd.tone(900,.05,"square",.06);}
  else if(best){const e=best.e;tx=e.x;tz=e.z;ty=1.3;e.hp--;e.hit=.15;
   if(e.hp<=0){e.alive=false;e.o.g.visible=false;gun.k++;mpPush({k:gun.k,kr:gun.kr});pop("🎯 擊倒槍手 +"+GUN.KILL);Snd.boing();}
   else Snd.tone(900,.05,"square",.06);}
- else{const h=driving?cState.angle:pState.heading;tx=me.x+Math.sin(h)*30;tz=me.z+Math.cos(h)*30;}
+ else{tx=me.x+Math.sin(aimH)*GUN.RANGE;tz=me.z+Math.cos(aimH)*GUN.RANGE;}
  if(!gun.tracer){gun.tracer=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:C(0xfff2a0)}));gun.tracer.frustumCulled=false;scene.add(gun.tracer);}
- const pa=gun.tracer.geometry.attributes.position;pa.setXYZ(0,me.x,fy,me.z);pa.setXYZ(1,tx,ty,tz);pa.needsUpdate=true;gun.tracer.visible=true;gun.tracerT=.08;
+ const pa=gun.tracer.geometry.attributes.position,gx=me.x+Math.sin(aimH)*.7+Math.cos(aimH)*(driving?0:.4),gz=me.z+Math.cos(aimH)*.7-Math.sin(aimH)*(driving?0:.4);pa.setXYZ(0,gx,fy,gz);pa.setXYZ(1,tx,ty,tz);pa.needsUpdate=true;gun.tracer.visible=true;gun.tracerT=.08;
  Snd.tone(1400,.06,"square",.07,300);
 }
 function gunArm(dt){
@@ -1135,7 +1150,7 @@ function updateGun(dt){
  const {now,t,phase}=mpNow(),on=mp.mode==="gun"&&phase==="play"&&mp.joined&&mp.active.some(p=>p.me)&&!mp.home;
  if(on!==gun.on){gun.on=on;document.body.classList.toggle("gunmode",on);$("hpBox").style.display=on?"block":"none";
   if(on&&!document.body.classList.contains("touch"))say("🔫 槍戰模式：先撿地上發光的手槍（小地圖橘點），再用滑鼠左鍵或 J 開槍，玩家也能互相射擊！",4200);}
- gunArm(dt);
+ gunArm(dt);gunMarker();
  if(gun.tracer&&gun.tracerT>0){gun.tracerT-=dt;if(gun.tracerT<=0)gun.tracer.visible=false;}
  if(!on){clearPickups();for(const e of gun.en){e.alive=false;e.o.g.visible=false;}for(const b of gun.bul)scene.remove(b.m);gun.bul=[];$("deadMsg").style.display="none";
   if(gun.lastEn){gun.lastEn=0;mpPush({en:null});}gunRemote(dt);return;}
