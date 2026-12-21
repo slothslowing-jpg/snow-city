@@ -221,6 +221,8 @@ body.quiz #minimap{top:calc(62px + env(safe-area-inset-top))}
 #tAutoBox .tRow{margin:8px 0 0}#tAutoNote{font-size:13px;color:#ffe27a;margin-top:6px}
 #tAns td.done{color:#5cff9a;font-weight:900}
 #teacher .dim{opacity:.4;pointer-events:none}
+#teacher textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:#14263a;color:#fff;margin-bottom:8px}
+#tImpMsg{font-size:13.5px;color:#5cff9a;font-weight:800}
 #teacher details{margin-top:6px}#teacher summary{cursor:pointer;font-weight:800;margin-bottom:8px}
 #deadMsg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;padding:14px 22px;font-size:20px;font-weight:900;text-align:center;display:none;pointer-events:none}
 #tbShoot{width:80px;height:80px;right:calc(18px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));background:rgba(200,30,40,.7)}
@@ -336,6 +338,11 @@ body.touch.playing.gunmode #tbShoot{display:flex}
      <div class="tRow"><span>目標：答對</span><select id="tGoal"><option value="5">5 題</option><option value="10" selected>10 題</option><option value="15">15 題</option><option value="20">20 題</option></select><button class="btn" id="tAutoGo">▶ 開始</button></div>
      <div id="tAutoNote"></div></div>
     <div id="tList"></div>
+    <details id="tImp"><summary>📥 匯入課本單字（建立自己的單元）</summary>
+     <div class="tRow"><input id="tUnit" placeholder="單元名稱，例如：康軒 Book 3 Unit 2" maxlength="30"></div>
+     <textarea id="tImpText" rows="7" placeholder="每行一個，英文和中文用逗號或 Tab 分開，例如：&#10;apple, 蘋果&#10;banana, 香蕉&#10;I like cats, 我喜歡貓。&#10;（英文有空格的會當成句子題）"></textarea>
+     <div class="tRow"><button class="btn" id="tImpGo">📥 匯入</button><button class="btn alt" id="tDelUnit">🗑 刪除目前單元</button><span id="tImpMsg"></span></div>
+    </details>
     <details><summary>✏️ 自己出題</summary><div class="tRow"><input id="tZh" placeholder="中文題目，例如：我喜歡貓。" maxlength="40"><input id="tEn" placeholder="英文答案，例如：I like cats" maxlength="60"><button class="btn" id="tCustom">出這題</button></div></details>
    </section>
    <section class="panel tBox"><h3>② 目前題目</h3><div id="tNow">還沒出題</div>
@@ -1300,19 +1307,35 @@ function qSentence(ws){const t=ws.map(qShow).join(" ");return t.charAt(0).toUppe
 function qCheck(q,ws){return !!q&&qWords(q.en).join(" ")===ws.map(w=>w.toLowerCase()).join(" ");}
 function quizAuto(){return !mp.solo&&!!mp.teacher&&!!mp.teacher.auto&&typeof mp.teacher.auto==="object"&&!!mp.teacher.auto.on;}
 function quizOn(){return started&&!mp.home&&mp.joined&&((mp.solo&&quiz.solo)||(!mp.solo&&!!mp.teacher));}
-function qBookOf(id){return QBANK.find(b=>b.id===id)||QBANK[0];}
+let QCUSTOM=(()=>{try{const a=JSON.parse(localStorage.getItem("fbc_qcustom")||"[]");return Array.isArray(a)?a.filter(b=>b&&b.id&&Array.isArray(b.w)&&Array.isArray(b.s)):[];}catch(e){return [];}})();
+function qSaveCustom(){try{localStorage.setItem("fbc_qcustom",JSON.stringify(QCUSTOM));}catch(e){}}
+function qBookOf(id){if(id&&typeof id==="object")return id;return QBANK.find(b=>b.id===id)||QCUSTOM.find(b=>b.id===id)||QBANK[0];}
+function qBookOpts(){return QBANK.map(b=>'<option value="'+b.id+'">'+b.n+'</option>').join("")+(QCUSTOM.length?'<optgroup label="📥 老師匯入的單元">'+QCUSTOM.map(b=>{const o=document.createElement("option");o.value=b.id;o.textContent="📥 "+b.n;return o.outerHTML;}).join("")+'</optgroup>':"");}
+function qParse(text){ // one item per line: "english, 中文" / "english<TAB>中文" / "中文 = english"; English with spaces becomes a sentence
+ const w=[],s=[];
+ for(let line of String(text).split(/\r?\n/)){line=line.trim();if(!line)continue;
+  let en="",zh="";const m=line.split(/\t|,|，|=|＝|\||｜/).map(x=>x.trim()).filter(Boolean);
+  if(m.length>=2){if(/[a-z]/i.test(m[0])&&!/[\u3400-\u9fff]/.test(m[0])){en=m[0];zh=m.slice(1).join("，");}else{zh=m[0];en=m.slice(1).join(" ");}}
+  else{const mm=line.match(/^([A-Za-z][A-Za-z0-9 '.!?-]*?)\s+([\u3400-\u9fff].*)$/)||line.match(/^([\u3400-\u9fff].*?)\s+([A-Za-z].*)$/);if(!mm)continue;
+   if(/[a-z]/i.test(mm[1][0])){en=mm[1];zh=mm[2];}else{zh=mm[1];en=mm[2];}}
+  const ws=qWords(en);if(!ws.length||!zh)continue;zh=zh.slice(0,40);
+  if(ws.length>1)s.push([zh,ws.join(" ")]);else w.push([ws[0],zh]);}
+ return {w:w.slice(0,200),s:s.slice(0,100)};}
 function qMake(book,type){ // one random question from a book: w = word, s = sentence
- const b=qBookOf(book),t=type==="m"?(Math.random()<.5?"w":"s"):type,it=t==="w"?b.w[Math.floor(Math.random()*b.w.length)]:b.s[Math.floor(Math.random()*b.s.length)];
+ const b=qBookOf(book);let t=type==="m"?(Math.random()<.5?"w":"s"):type;if(t==="w"&&!b.w.length)t="s";if(t==="s"&&!b.s.length)t="w";const it=t==="w"?b.w[Math.floor(Math.random()*b.w.length)]:b.s[Math.floor(Math.random()*b.s.length)];
  return t==="w"?{id:Date.now(),t:"w",zh:it[1],en:it[0],b:b.id}:{id:Date.now(),t:"s",zh:it[0],en:it[1],b:b.id};}
 function quizSetQ(q){quiz.q=q;quiz.got=[];quiz.sub=null;quiz.res=null;quiz.tries=0;
  quiz.sel=-1;
  if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);while(quiz.balloons.length)quizDropBalloon(0);}}
-function quizNextSolo(){if(quizAuto()){const au=mp.teacher.auto;if(quiz.autoDone)return;quizSetQ(qMake(QBANK.some(b=>b.id===au.b)?au.b:"3a",["w","s","m"].includes(au.t)?au.t:"w"));return;}
+function quizNextSolo(){if(!quizAuto()&&mp.solo){const bk=qBookOf($("qzBook").value);quiz.autoPool=QBANK.includes(bk)?null:bk.w.map(x=>x[0]).concat(bk.s.flatMap(x=>qWords(x[1])));const q=qMake(bk,$("qzType").value);if(!QBANK.includes(bk))q.b="";quizSetQ(q);return;}
+ if(quizAuto()){const au=mp.teacher.auto;if(quiz.autoDone)return;const cb=au.bank&&typeof au.bank==="object"&&Array.isArray(au.bank.w)&&Array.isArray(au.bank.s)&&(au.bank.w.length||au.bank.s.length)?
+  {id:"",n:"",w:au.bank.w.filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]).slice(0,30),String(x[1]).slice(0,40)]),s:au.bank.s.filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]).slice(0,40),String(x[1]).slice(0,80)])}:null;
+  const q=qMake(cb||(QBANK.some(b=>b.id===au.b)?au.b:"3a"),["w","s","m"].includes(au.t)?au.t:"w");if(cb){q.b="";quiz.autoPool=cb.w.map(x=>x[0]).concat(cb.s.flatMap(x=>qWords(x[1])));}else quiz.autoPool=null;quizSetQ(q);return;}
  const sel=$("qzBook").value,ty=$("qzType").value;quizSetQ(qMake(sel,ty));}
 function quizPickWord(){
  const q=quiz.q;if(q){const need=qWords(q.en).slice();for(const g of quiz.got){const i=need.indexOf(g);if(i>=0)need.splice(i,1);}
   if(need.length&&Math.random()<.42)return need[Math.floor(Math.random()*need.length)];
-  const b=qBookOf(q.b),pool=b&&q.b?b.w.map(x=>x[0]).concat(b.s.flatMap(x=>qWords(x[1]))):QWORDS;return pool[Math.floor(Math.random()*pool.length)];}
+  const b=qBookOf(q.b),pool=quiz.autoPool&&quiz.autoPool.length>3&&!q.b?quiz.autoPool:b&&q.b?b.w.map(x=>x[0]).concat(b.s.flatMap(x=>qWords(x[1]))):QWORDS;return pool[Math.floor(Math.random()*pool.length)];}
  return QWORDS[Math.floor(Math.random()*QWORDS.length)];}
 const BOXC=[0xe23b3b,0x2f7fd8,0x2bc27f,0xf2b822,0xb45cff,0xff7a3c];
 function makeBox(){const g=new T.Group(),c=BOXC[Math.floor(Math.random()*BOXC.length)],rib=stdMat(0xffe27a,.35,.4);
@@ -1418,7 +1441,7 @@ $("qzOk").addEventListener("click",()=>{quiz.sel=-1;});
 $("qzUndo").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.got.pop();quiz.res=null;});
 $("qzClear").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=-1;quiz.got=[];quiz.res=null;});
 $("qzSend").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quizSubmit();});
-for(const id of ["qzBook","tBook"])$(id).innerHTML=QBANK.map(b=>'<option value="'+b.id+'">'+b.n+'</option>').join("");
+function qFillBooks(){for(const id of ["qzBook","tBook"]){const el=$(id),v=el.value;el.innerHTML=qBookOpts();if(v&&[...el.options].some(o=>o.value===v))el.value=v;}}qFillBooks();
 
 /* ---------- teacher screen ---------- */
 const tch={on:false,qz:null,gr:{},sc:{},hist:[],auto:null};
@@ -1434,7 +1457,8 @@ function teacherAutoUi(){const on=!!tch.auto;$("tAutoGo").textContent=on?"⏹ �
  $("tAutoNote").textContent=on?"進行中："+qBookOf(tch.auto.b).n+"・"+({w:"單字題",s:"句子題",m:"單字＋句子"})[tch.auto.t]+"・答對 "+tch.auto.goal+" 題就完成":"";}
 function teacherAutoToggle(){
  if(tch.auto){tch.auto=null;}
- else{if(!$("tAutoQ").checked){$("tAutoQ").checked=true;}tch.auto={on:1,id:Date.now(),b:$("tBook").value,t:$("tType").value,goal:+$("tGoal").value||10};tch.qz=null;tch.gr={};}
+ else{if(!$("tAutoQ").checked){$("tAutoQ").checked=true;}const bk=qBookOf($("tBook").value);tch.auto={on:1,id:Date.now(),b:bk.id,t:$("tType").value,goal:+$("tGoal").value||10};
+  if(!QBANK.includes(bk))tch.auto.bank={id:bk.id,n:bk.n,w:bk.w.slice(0,120),s:bk.s.slice(0,60)};tch.qz=null;tch.gr={};}
  teacherAutoUi();teacherPush();teacherRender(true);}
 function teacherAsk(q){if(tch.auto){tch.auto=null;teacherAutoUi();}tch.qz=q;tch.gr={};teacherPush();teacherList();teacherRender(true);}
 function teacherList(){
@@ -1442,7 +1466,9 @@ function teacherList(){
  for(const it of (t==="w"?b.w:b.s)){const zh=t==="w"?it[1]:it[0],en=t==="w"?it[0]:qSentence(qWords(it[1]));
   const btn=document.createElement("button");btn.type="button";const bb=document.createElement("b");bb.textContent=zh;const sp=document.createElement("span");sp.textContent=en;btn.append(bb,sp);
   if(tch.qz&&tch.qz.zh===zh)btn.className="on";
-  btn.addEventListener("click",()=>teacherAsk({id:Date.now(),t,zh,en:t==="w"?it[0]:it[1],b:b.id}));L.append(btn);}}
+  btn.addEventListener("click",()=>teacherAsk({id:Date.now(),t,zh,en:t==="w"?it[0]:it[1],b:QBANK.includes(b)?b.id:""}));L.append(btn);}
+ if(!L.children.length)L.textContent="這個單元沒有"+(t==="w"?"單字":"句子")+"題，換個題型看看";
+ $("tDelUnit").style.display=QBANK.includes(b)?"none":"inline-block";}
 let tKey="";
 function teacherRender(force){
  if(!tch.on)return;
@@ -1479,9 +1505,15 @@ function teacherGrade(peer,a,ok){const g=tch.gr[peer];const was=g&&+g[0]===tch.q
  tch.gr[peer]=[tch.qz.id,+a.n||0,ok?1:0];if(ok&&!was)tch.sc[peer]=(tch.sc[peer]||0)+1;else if(!ok&&was)tch.sc[peer]=Math.max(0,(tch.sc[peer]||0)-1);}
 $("btnTeacher").addEventListener("click",teacherStart);
 $("tAutoGo").addEventListener("click",teacherAutoToggle);
+$("tImpGo").addEventListener("click",()=>{const r=qParse($("tImpText").value),nm=$("tUnit").value.trim().slice(0,30)||("我的單元 "+(QCUSTOM.length+1));
+ if(!r.w.length&&!r.s.length){$("tImpMsg").style.color="#ff8a80";$("tImpMsg").textContent="沒有讀到單字，請確認每行都有英文和中文";return;}
+ const b={id:"c"+Date.now(),n:nm,w:r.w,s:r.s};QCUSTOM.push(b);qSaveCustom();qFillBooks();$("tBook").value=b.id;$("tType").value=r.w.length?"w":"s";teacherList();
+ $("tImpMsg").style.color="#5cff9a";$("tImpMsg").textContent="✅ 已匯入「"+nm+"」："+r.w.length+" 個單字、"+r.s.length+" 個句子";$("tImpText").value="";$("tUnit").value="";});
+$("tDelUnit").addEventListener("click",()=>{const id=$("tBook").value;const i=QCUSTOM.findIndex(b=>b.id===id);if(i<0)return;if(!confirm("要刪除單元「"+QCUSTOM[i].n+"」嗎？"))return;
+ QCUSTOM.splice(i,1);qSaveCustom();qFillBooks();$("tBook").value=QBANK[0].id;teacherList();});
 $("tAutoQ").addEventListener("change",()=>{if(!$("tAutoQ").checked&&tch.auto)teacherAutoToggle();});
 $("tBook").addEventListener("change",teacherList);$("tType").addEventListener("change",teacherList);
-$("tRand").addEventListener("click",()=>{const t=$("tType").value;teacherAsk(qMake($("tBook").value,t));});
+$("tRand").addEventListener("click",()=>{const t=$("tType").value,q=qMake($("tBook").value,t);if(!QBANK.some(b=>b.id===q.b))q.b="";teacherAsk(q);});
 $("tCustom").addEventListener("click",()=>{const zh=$("tZh").value.trim().slice(0,40),en=qWords($("tEn").value).join(" ");if(!zh||!en){$("tZh").focus();return;}
  teacherAsk({id:Date.now(),t:en.includes(" ")?"s":"w",zh,en,b:""});$("tZh").value="";$("tEn").value="";});
 $("tGradeAll").addEventListener("click",()=>{const q=tch.qz;if(!q)return;for(const s of teacherStudents()){const a=s.presence.qa;if(a&&+a.id===q.id)teacherGrade(s.peer,a,qCheck(q,Array.isArray(a.w)?a.w.map(String):[]));}teacherPush();teacherRender(true);});
