@@ -1398,8 +1398,8 @@ function updateQuiz(dt){
   if(tq&&typeof tq==="object"&&(!quiz.q||quiz.q.id!==tq.id))quizSetQ({id:+tq.id||0,t:tq.t==="s"?"s":"w",zh:String(tq.zh||"").slice(0,60),en:String(tq.en||"").slice(0,80),b:typeof tq.b==="string"?tq.b:""});
   else if(!tq&&quiz.q)quizSetQ(null);
   const g=mp.teacher.gr&&mp.teacher.gr[mp.myPeer];
-  if(Array.isArray(g)&&quiz.q&&quiz.sub&&+g[0]===quiz.q.id&&+g[1]===quiz.sub.n){const key=g.join();if(key!==quiz.lastGr){quiz.lastGr=key;quiz.res={ok:!!g[2]};
-   if(g[2]){Snd.collect();pop("✔ 老師批改：答對了！");}else Snd.crash(3);}}
+  if(Array.isArray(g)&&quiz.q&&quiz.sub&&+g[0]===quiz.q.id&&+g[1]===quiz.sub.n){const key=g.join();if(key!==quiz.lastGr){quiz.lastGr=key;quiz.res={ok:!!g[2],pts:+g[3]||0,rk:+g[4]||0};
+   if(g[2]){Snd.collect();pop("✔ 答對了！"+(g[3]?"+"+g[3]+" 分":""));}else Snd.crash(3);}}
   const sc=mp.teacher.sc&&mp.teacher.sc[mp.myPeer];quiz.score=+sc||0;}
  else if(!quiz.q)quizNextSolo();
  if(quiz.nextT>0){quiz.nextT-=dt;if(quiz.nextT<=0&&(mp.solo||quizAuto()))quizNextSolo();}
@@ -1432,7 +1432,7 @@ function quizHud(){if(quiz.sel>=quiz.got.length)quiz.sel=-1;
   b.addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=quiz.sel===i?-1:i;});C.append(b);});
  const on=quiz.sel>=0;$("qzMove").style.display=on?"flex":"none";$("qzAct").style.display=on?"none":"flex";
  const M=$("qzMsg");let t="",col="#fff";
- if(res&&res.ok){t="✔ 答對了！"+((mp.solo||auto)&&!quiz.autoDone?"下一題馬上來…":"");col="#5cff9a";}
+ if(res&&res.ok){t="✔ 答對了！"+(res.pts?"第 "+res.rk+" 個答對，+"+res.pts+" 分":"")+((mp.solo||auto)&&!quiz.autoDone?"下一題馬上來…":"");col="#5cff9a";}
  else if(res&&!res.ok){t="✘ 不對喔，改一改再送出"+((mp.solo||auto)&&quiz.tries>=2?"｜答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en):"");col="#ff8a80";}
  else if(quiz.sub&&q&&quiz.sub.id===q.id&&!mp.solo)t="📨 已送出，等老師批改…";
  M.textContent=t;M.style.color=col;
@@ -1447,7 +1447,8 @@ $("qzSend").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quizSu
 function qFillBooks(){for(const id of ["qzBook","tBook"]){const el=$(id),v=el.value;el.innerHTML=qBookOpts();if(v&&[...el.options].some(o=>o.value===v))el.value=v;}}qFillBooks();
 
 /* ---------- teacher screen ---------- */
-const tch={on:false,qz:null,gr:{},sc:{},hist:[],auto:null};
+const tch={on:false,qz:null,gr:{},sc:{},base:{},rt:{},hist:[],auto:null};
+function rankPts(r,n){return Math.max(1,Math.round(10*(n-r)/Math.max(1,n)));} // r = 0 for the first, n = number of students
 function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",j:mp.j,md:"quiz",qz:tch.auto?null:tch.qz,gr:tch.gr,sc:tch.sc,auto:tch.auto}).catch(()=>{});}
 function teacherStart(){
  const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));
@@ -1463,7 +1464,7 @@ function teacherAutoToggle(){
  else{if(!$("tAutoQ").checked){$("tAutoQ").checked=true;}const bk=qBookOf($("tBook").value);tch.auto={on:1,id:Date.now(),b:bk.id,t:$("tType").value,goal:+$("tGoal").value||10};
   if(!QBANK.includes(bk))tch.auto.bank={id:bk.id,n:bk.n,w:bk.w.slice(0,120),s:bk.s.slice(0,60)};tch.qz=null;tch.gr={};}
  teacherAutoUi();teacherPush();teacherRender(true);}
-function teacherAsk(q){if(tch.auto){tch.auto=null;teacherAutoUi();}tch.qz=q;tch.gr={};teacherPush();teacherList();teacherRender(true);}
+function teacherAsk(q){if(tch.auto){tch.auto=null;teacherAutoUi();}tch.base=Object.assign({},tch.sc);tch.rt={};tch.qz=q;tch.gr={};teacherPush();teacherList();teacherRender(true);}
 function teacherList(){
  const b=qBookOf($("tBook").value),t=$("tType").value==="s"?"s":"w",L=$("tList");L.textContent="";
  for(const it of (t==="w"?b.w:b.s)){const zh=t==="w"?it[1]:it[0],en=t==="w"?it[0]:qSentence(qWords(it[1]));
@@ -1477,6 +1478,7 @@ function teacherRender(force){
  if(!tch.on)return;
  const st=teacherStudents(),q=tch.qz;
  $("tConn").textContent=(mp.room?(mp.room.kind==="peer"?(mp.room.ready?"✅ 已連線":"⏳ 連線中…"):"✅ 已連線"):"❌ 沒有連線")+"　｜　學生 "+st.length+" 人";
+ if(q)for(const s of st){const a=s.presence.qa;if(a&&+a.id===q.id){const r=tch.rt[s.peer];if(!r||r[0]!==q.id||r[1]!==+a.n)tch.rt[s.peer]=[q.id,+a.n||0,performance.now()];}}
  if(q&&$("tAuto").checked){let ch=false;for(const s of st){const a=s.presence.qa;if(a&&+a.id===q.id){const g=tch.gr[s.peer];if(!g||+g[1]!==+a.n){teacherGrade(s.peer,a,qCheck(q,Array.isArray(a.w)?a.w.map(String):[]),true);ch=true;}}}if(ch)teacherPush();}
  const key=JSON.stringify([q&&q.id,st.map(s=>[s.peer,s.presence.n,s.presence.qa,s.presence.ap]),tch.gr,tch.sc,tch.auto]);if(!force&&key===tKey)return;tKey=key;
  if(tch.auto){const au=tch.auto,N=$("tNow");N.textContent="🤖 電腦隨機出題中";const sm=document.createElement("small");sm.textContent=qBookOf(au.b).n+"｜目標：答對 "+au.goal+" 題";N.append(sm);
@@ -1484,16 +1486,17 @@ function teacherRender(force){
   const rows=st.map(s=>{const ap=s.presence.ap,cur=ap&&+ap.id===au.id;return {n:s.presence.n.slice(0,8),c:cur?Math.min(au.goal,+ap.c||0):0,w:cur?+ap.w||0:0,d:cur&&+ap.d>0?+ap.d:0};});
   const fin=rows.filter(r=>r.d).sort((a,b)=>a.d-b.d);
   rows.sort((a,b)=>(b.d?1:0)-(a.d?1:0)||(a.d&&b.d?a.d-b.d:b.c-a.c));
-  const tb=document.createElement("table");tb.innerHTML="<tr><th>學生</th><th>答對</th><th>答錯</th><th>狀態</th></tr>";
+  const tb=document.createElement("table");tb.innerHTML="<tr><th>學生</th><th>答對</th><th>答錯</th><th>狀態</th><th>得分</th></tr>";
   for(const r of rows){const tr=document.createElement("tr");const c1=document.createElement("td");c1.textContent=r.n;const c2=document.createElement("td");c2.className="w";c2.textContent=r.c+" / "+au.goal;
    const c3=document.createElement("td");c3.textContent=r.w;const c4=document.createElement("td");if(r.d){c4.className="done";c4.textContent="🎉 完成・第 "+(fin.indexOf(r)+1)+" 名";}else c4.textContent="作答中…";
-   tr.append(c1,c2,c3,c4);tb.append(tr);}
+   const c5=document.createElement("td");c5.textContent=r.d?rankPts(fin.indexOf(r),rows.length):0;
+   tr.append(c1,c2,c3,c4,c5);tb.append(tr);}
   A.append(tb);return;}
  const N=$("tNow");N.textContent="";
  if(q){N.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent="答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en);N.append(sm);}else N.textContent="還沒出題：從左邊點一題，或按「隨機出一題」";
  const A=$("tAns");A.textContent="";
  if(!st.length){A.textContent="還沒有學生加入。請學生打開遊戲、輸入暱稱，再輸入房間代碼加入。";return;}
- const tb=document.createElement("table");tb.innerHTML="<tr><th>學生</th><th>答案</th><th>系統判斷</th><th>批改</th><th>分數</th></tr>";
+ const tb=document.createElement("table");tb.innerHTML="<tr><th>學生</th><th>答案</th><th>系統判斷</th><th>批改</th><th>總分</th></tr>";
  for(const s of st){const a=s.presence.qa,cur=q&&a&&+a.id===q.id,ws=cur&&Array.isArray(a.w)?a.w.map(String).slice(0,14):[],g=tch.gr[s.peer],graded=cur&&g&&+g[1]===+a.n;
   const tr=document.createElement("tr");const c1=document.createElement("td");c1.textContent=s.presence.n.slice(0,8);
   const c2=document.createElement("td");c2.className="w";c2.textContent=cur?(q.t==="s"?qSentence(ws):ws.map(qShow).join(" ")):(q?"（還在作答）":"");
@@ -1501,11 +1504,16 @@ function teacherRender(force){
   const c4=document.createElement("td");
   if(cur){for(const ok of [true,false]){const b=document.createElement("button");b.type="button";b.className=(ok?"ok":"no")+(graded&&!!g[2]===ok?" sel":"");b.textContent=ok?"✔ 對":"✘ 錯";
    b.addEventListener("click",()=>{teacherGrade(s.peer,a,ok);teacherPush();teacherRender(true);});c4.append(b);}}
-  const c5=document.createElement("td");c5.textContent=tch.sc[s.peer]||0;
+  const c5=document.createElement("td");c5.textContent=(tch.sc[s.peer]||0)+(graded&&g[2]&&g[3]?"（+"+g[3]+"・第 "+g[4]+" 名）":"");
   tr.append(c1,c2,c3,c4,c5);tb.append(tr);}
  A.append(tb);}
-function teacherGrade(peer,a,ok){const g=tch.gr[peer];const was=g&&+g[0]===tch.qz.id&&g[2];
- tch.gr[peer]=[tch.qz.id,+a.n||0,ok?1:0];if(ok&&!was)tch.sc[peer]=(tch.sc[peer]||0)+1;else if(!ok&&was)tch.sc[peer]=Math.max(0,(tch.sc[peer]||0)-1);}
+function teacherGrade(peer,a,ok){tch.gr[peer]=[tch.qz.id,+a.n||0,ok?1:0,0];teacherRescore();}
+function teacherRescore(){ // correct answers score by order: the first gets 10 points, later ones get a share by rank among all students
+ const q=tch.qz;if(!q)return;const n=teacherStudents().length,t=p=>{const r=tch.rt[p];return r&&r[0]===q.id?r[2]:Infinity;};
+ const okP=Object.keys(tch.gr).filter(p=>+tch.gr[p][0]===q.id&&tch.gr[p][2]).sort((a,b)=>t(a)-t(b));
+ for(const p of Object.keys(tch.gr)){const i=okP.indexOf(p);tch.gr[p][3]=i>=0?rankPts(i,Math.max(n,okP.length)):0;tch.gr[p][4]=i>=0?i+1:0;}
+ const all=new Set(Object.keys(tch.base).concat(Object.keys(tch.gr),Object.keys(tch.sc)));
+ for(const p of all)tch.sc[p]=(tch.base[p]||0)+(tch.gr[p]&&+tch.gr[p][0]===q.id?tch.gr[p][3]:0);}
 $("btnTeacher").addEventListener("click",teacherStart);
 $("tAutoGo").addEventListener("click",teacherAutoToggle);
 $("tImpGo").addEventListener("click",()=>{const r=qParse($("tImpText").value),nm=$("tUnit").value.trim().slice(0,30)||("我的單元 "+(QCUSTOM.length+1));
