@@ -180,10 +180,16 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 #qzChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:34px;margin:6px 0 4px;padding:4px;border:2px dashed rgba(255,255,255,.3);border-radius:12px}
 #qzChips button{font:inherit;font-size:17px;font-weight:900;color:#1d2b3a;background:#ffe27a;border:0;border-radius:10px;padding:4px 12px;cursor:pointer}
 #qzChips .ph{font-size:13px;color:#a9c3d4;align-self:center}
+#qzChips button.sel{background:#5cff9a;outline:3px solid #fff;transform:translateY(-2px)}
+#qzMove{display:none;gap:6px;justify-content:center;flex-wrap:wrap}
+#qzMove button{font:inherit;font-size:14px;font-weight:900;color:#1d2b3a;background:#bfe3ff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+#qzMove #qzDel{background:#ff8a80}
 #qzAct{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #qzAct button{font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:34px}
 #qzAct #qzSend{background:#2bc27f;border-color:#fff}
 #qzMsg{font-size:15px;font-weight:900;margin-top:4px;min-height:1em}
+@media (max-height:500px){#quizBar{padding:5px 10px}#qzQ{font-size:16px}#qzQ small{font-size:11px}#qzChips{min-height:28px;margin:4px 0 3px;padding:2px}#qzChips button{font-size:15px;padding:2px 10px}
+ #qzAct button,#qzMove button{font-size:12.5px;padding:3px 10px;min-height:30px}#qzMsg{font-size:13px;margin-top:2px}#qzChips .ph{font-size:11.5px}body.quiz #message{top:calc(140px + env(safe-area-inset-top))}}
 body.quiz #message{top:calc(170px + env(safe-area-inset-top))}
 body.quiz #minimap{top:calc(62px + env(safe-area-inset-top))}
 #qzCfg{display:none;gap:6px;justify-content:center;margin:0 0 8px;flex-wrap:wrap}
@@ -314,6 +320,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 
 <div id="hurt"></div>
 <div id="quizBar" class="panel"><div id="qzQ"></div><div id="qzChips"></div>
+ <div id="qzMove"><button type="button" id="qzL">◀ 往左</button><button type="button" id="qzR">往右 ▶</button><button type="button" id="qzDel">🗑 刪除</button><button type="button" id="qzOk">完成</button></div>
  <div id="qzAct"><button type="button" id="qzUndo">⌫ 刪最後一個</button><button type="button" id="qzClear">🧹 清除</button><button type="button" id="qzSend">✅ 送出答案</button></div><div id="qzMsg"></div></div>
 <div id="teacher">
  <div class="tWrap">
@@ -1279,7 +1286,7 @@ const QBANK=[
 ];
 
 const QWORDS=[...new Set(QBANK.flatMap(b=>b.w.map(x=>x[0]).concat(b.s.flatMap(x=>x[1].split(" ")))))];
-const quiz={on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,boxes:[],pops:[],nextT:0};
+const quiz={sel:-1,balloons:[],on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,boxes:[],pops:[],nextT:0};
 function qWords(str){return String(str).toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);}
 function qShow(w){return w==="i"?"I":w;}
 function qSentence(ws){const t=ws.map(qShow).join(" ");return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -1290,7 +1297,8 @@ function qMake(book,type){ // one random question from a book: w = word, s = sen
  const b=qBookOf(book),t=type==="m"?(Math.random()<.5?"w":"s"):type,it=t==="w"?b.w[Math.floor(Math.random()*b.w.length)]:b.s[Math.floor(Math.random()*b.s.length)];
  return t==="w"?{id:Date.now(),t:"w",zh:it[1],en:it[0],b:b.id}:{id:Date.now(),t:"s",zh:it[0],en:it[1],b:b.id};}
 function quizSetQ(q){quiz.q=q;quiz.got=[];quiz.sub=null;quiz.res=null;quiz.tries=0;
- if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);for(const b of quiz.boxes)b.w=null;}}
+ quiz.sel=-1;
+ if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);while(quiz.balloons.length)quizDropBalloon(0);}}
 function quizNextSolo(){const sel=$("qzBook").value,ty=$("qzType").value;quizSetQ(qMake(sel,ty));}
 function quizPickWord(){
  const q=quiz.q;if(q){const need=qWords(q.en).slice();for(const g of quiz.got){const i=need.indexOf(g);if(i>=0)need.splice(i,1);}
@@ -1305,10 +1313,28 @@ function makeBox(){const g=new T.Group(),c=BOXC[Math.floor(Math.random()*BOXC.le
  scene.add(g);return g;}
 function quizSpawn(me){for(let k=0;k<14;k++){const a=Math.random()*6.283,d=10+Math.random()*55,x=me.x+Math.cos(a)*d,z=me.z+Math.sin(a)*d;
  if(!blocked(x,z,.9)&&groundAt(x,z,.6)<.6){const m=makeBox();m.position.set(x,0,z);m.rotation.y=Math.random()*6;quiz.boxes.push({x,z,m});return;}}}
-function quizClearBoxes(){for(const b of quiz.boxes){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});}quiz.boxes=[];
+function quizClearBoxes(){while(quiz.balloons.length)quizDropBalloon(0);for(const b of quiz.boxes){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});}quiz.boxes=[];
  for(const p of quiz.pops){scene.remove(p.s);}quiz.pops=[];}
 function quizPop(x,z,w,col){const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,fog:false}));sp.scale.set(6,1.5,1);sp.renderOrder=12;
  labelTexture(qShow(w),col,sp);sp.position.set(x,1.6,z);scene.add(sp);quiz.pops.push({s:sp,t:0});}
+const BALC=["#ff5a6a","#4aa8ff","#3ddc84","#ffb020","#b45cff","#ff7ac6"];
+function quizBalloon(x,z,w){
+ if(quiz.balloons.length>=12)quizDropBalloon(0);
+ const col=BALC[Math.floor(Math.random()*BALC.length)],g=new T.Group();
+ const ball=new T.Mesh(new T.SphereGeometry(.55,16,12),new T.MeshStandardMaterial({color:new T.Color(col),roughness:.3,metalness:.1}));ball.scale.y=1.15;g.add(ball);
+ const knot=new T.Mesh(new T.ConeGeometry(.1,.16,8),ball.material);knot.position.y=-.66;knot.rotation.x=Math.PI;g.add(knot);
+ const str=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-.72,0),new T.Vector3(.08,-1.4,0),new T.Vector3(0,-2.0,0)]),new T.LineBasicMaterial({color:C(0xffffff)}));g.add(str);
+ const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,fog:false}));sp.scale.set(5.4,1.35,1);sp.position.y=0;sp.renderOrder=12;labelTexture(qShow(w),col,sp);g.add(sp);
+ g.position.set(x,1.5,z);scene.add(g);quiz.balloons.push({x,z,w,g,sp,t:0,armed:false});}
+function quizDropBalloon(i){const bl=quiz.balloons[i];scene.remove(bl.g);bl.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});if(bl.sp.material.map)bl.sp.material.map.dispose();quiz.balloons.splice(i,1);}
+function quizTakeBalloon(i){const bl=quiz.balloons[i];
+ if(!quiz.q||(quiz.res&&quiz.res.ok)){if(!quiz.q)say("老師還沒出題喔",1400);return;}
+ if(quiz.got.length>=14){say("答案格滿了，先刪掉一些",1600);return;}
+ quiz.got.push(bl.w);quiz.res=null;quiz.sel=-1;Snd.collect();quizPop(bl.x,bl.z,bl.w,"#5cff9a");quizDropBalloon(i);}
+function quizTap(sx,sy){let best=-1,bd=70;const v=new T.Vector3(),me=focusPos();
+ quiz.balloons.forEach((bl,i)=>{if(Math.hypot(bl.x-me.x,bl.z-me.z)>60)return;v.copy(bl.g.position).project(camera);if(v.z>1)return;
+  const d=Math.hypot((v.x+1)/2*innerWidth-sx,(1-v.y)/2*innerHeight-sy);if(d<bd){bd=d;best=i;}});
+ if(best>=0){quizTakeBalloon(best);return true;}return false;}
 function quizSubmit(){
  if(!quiz.q){say("老師還沒出題喔",1600);return;}if(!quiz.got.length){say("先撞破禮物盒收集單字！",1800);return;}
  quiz.tries++;
@@ -1319,7 +1345,7 @@ function quizSubmit(){
 function updateQuiz(dt){
  const on=quizOn();
  if(on!==quiz.on){quiz.on=on;document.body.classList.toggle("quiz",on);$("quizBar").style.display=on?"block":"none";
-  if(!on){quizClearBoxes();}else{say(mp.solo?"📝 作題練習：撞破禮物盒拿單字，照題目收集後按「送出答案」":"📝 老師出題了就會顯示在上方，撞破禮物盒收集答案！",3600);}
+  if(!on){quizClearBoxes();}else{say(mp.solo?"📝 作題練習：撞破禮物盒會飛出單字氣球，碰到或點氣球就收進答案框":"📝 老師出題後會顯示在上方；撞破禮物盒會飛出單字氣球，挑對的收進答案框！",3800);}
   for(const m of botMeshes)m.visible=!on;}
  if(!on)return;
  for(const id of ["mTimer","wait","board","result"])$(id).style.display="none";
@@ -1340,28 +1366,39 @@ function updateQuiz(dt){
   b.m.rotation.y+=dt*.6;b.m.position.y=Math.abs(Math.sin(worldTime*2+b.x))*.12;
   if(d>95){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});quiz.boxes.splice(i,1);continue;}
   if(d<(driving?2.8:1.4)&&me.y<2.5){const w=quizPickWord();scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});quiz.boxes.splice(i,1);
-   Snd.boing();quizPop(b.x,b.z,w,"#ffe27a");
-   if(quiz.q&&!(quiz.res&&quiz.res.ok)){if(quiz.got.length<14){quiz.got.push(w);quiz.res=null;}else say("答案格滿了，先刪掉一些",1600);}}}
+   Snd.boing();quizBalloon(b.x,b.z,w);}}
+ // word balloons: float in place; walk into one (after stepping away) or tap it to take the word
+ for(let i=quiz.balloons.length-1;i>=0;i--){const bl=quiz.balloons[i],d=Math.hypot(bl.x-me.x,bl.z-me.z);bl.t+=dt;
+  if(!bl.armed&&d>2.4)bl.armed=true;
+  const y=1.3+Math.sin(worldTime*1.8+bl.x)*.15+(bl.t>40?(bl.t-40)*3:0);bl.g.position.set(bl.x,y,bl.z);
+  if(bl.t>44||d>110){quizDropBalloon(i);continue;}
+  if(bl.armed&&d<(driving?2.8:1.3)&&me.y<3.5)quizTakeBalloon(i);}
  for(let i=quiz.pops.length-1;i>=0;i--){const p=quiz.pops[i];p.t+=dt;p.s.position.y+=dt*1.6;p.s.material.opacity=Math.max(0,1-p.t/1.8);if(p.t>1.8){scene.remove(p.s);if(p.s.material.map)p.s.material.map.dispose();quiz.pops.splice(i,1);}}
  quizHud();
 }
 let qzHudKey="";
-function quizHud(){
- const q=quiz.q,res=quiz.res,key=JSON.stringify([q&&q.id,quiz.got,res,quiz.sub&&quiz.sub.n,quiz.score,quiz.tries]);if(key===qzHudKey)return;qzHudKey=key;
+function quizHud(){if(quiz.sel>=quiz.got.length)quiz.sel=-1;
+ const q=quiz.q,res=quiz.res,key=JSON.stringify([q&&q.id,quiz.got,res,quiz.sub&&quiz.sub.n,quiz.score,quiz.tries,quiz.sel]);if(key===qzHudKey)return;qzHudKey=key;
  const Q=$("qzQ");Q.textContent="";
  if(!q){Q.textContent="⏳ 等老師出題…";}
- else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"撞破禮物盒，依序收集英文單字組成句子":"撞破禮物盒，找到對應的英文單字")+"　｜　我的分數 "+quiz.score;Q.append(sm);}
+ else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"撞破禮物盒變出單字氣球，收集單字排成句子":"撞破禮物盒變出單字氣球，找到對應的英文單字")+"　｜　我的分數 "+quiz.score;Q.append(sm);}
  const C=$("qzChips");C.textContent="";
- if(!quiz.got.length){const ph=document.createElement("span");ph.className="ph";ph.textContent="收集到的答案會出現在這裡（點單字可以刪掉）";C.append(ph);}
- quiz.got.forEach((w,i)=>{const b=document.createElement("button");b.type="button";b.textContent=qShow(w);b.addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.got.splice(i,1);quiz.res=null;});C.append(b);});
+ if(!quiz.got.length){const ph=document.createElement("span");ph.className="ph";ph.textContent="碰到單字氣球（或點它）就會收進這裡；點單字可以左右移動或刪除";C.append(ph);}
+ quiz.got.forEach((w,i)=>{const b=document.createElement("button");b.type="button";b.textContent=qShow(w);if(i===quiz.sel)b.className="sel";
+  b.addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=quiz.sel===i?-1:i;});C.append(b);});
+ const on=quiz.sel>=0;$("qzMove").style.display=on?"flex":"none";$("qzAct").style.display=on?"none":"flex";
  const M=$("qzMsg");let t="",col="#fff";
  if(res&&res.ok){t="✔ 答對了！"+(mp.solo?"下一題馬上來…":"");col="#5cff9a";}
  else if(res&&!res.ok){t="✘ 不對喔，改一改再送出"+(mp.solo&&quiz.tries>=2?"｜答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en):"");col="#ff8a80";}
  else if(quiz.sub&&q&&quiz.sub.id===q.id&&!mp.solo)t="📨 已送出，等老師批改…";
  M.textContent=t;M.style.color=col;
 }
+function qzMoveSel(dir){const i=quiz.sel,j=i+dir;if(i<0||j<0||j>=quiz.got.length)return;const g=quiz.got;[g[i],g[j]]=[g[j],g[i]];quiz.sel=j;quiz.res=null;}
+$("qzL").addEventListener("click",()=>qzMoveSel(-1));$("qzR").addEventListener("click",()=>qzMoveSel(1));
+$("qzDel").addEventListener("click",()=>{if(quiz.sel<0)return;quiz.got.splice(quiz.sel,1);quiz.sel=-1;quiz.res=null;});
+$("qzOk").addEventListener("click",()=>{quiz.sel=-1;});
 $("qzUndo").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.got.pop();quiz.res=null;});
-$("qzClear").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.got=[];quiz.res=null;});
+$("qzClear").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=-1;quiz.got=[];quiz.res=null;});
 $("qzSend").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quizSubmit();});
 for(const id of ["qzBook","tBook"])$(id).innerHTML=QBANK.map(b=>'<option value="'+b.id+'">'+b.n+'</option>').join("");
 
@@ -2049,7 +2086,8 @@ document.addEventListener("pointermove",e=>{
 const clickT=new Map();
 document.addEventListener("pointerdown",e=>{if(started&&e.target.tagName==="CANVAS"&&e.target.id!=="minimap"&&e.button===0)clickT.set(e.pointerId,{t:performance.now(),x:e.clientX,y:e.clientY});});
 document.addEventListener("pointerup",e=>{const c=clickT.get(e.pointerId);clickT.delete(e.pointerId);
- if(c&&gun.on&&performance.now()-c.t<350&&Math.hypot(e.clientX-c.x,e.clientY-c.y)<10)gunShoot(e.clientX,e.clientY);});
+ const tap=c&&performance.now()-c.t<350&&Math.hypot(e.clientX-c.x,e.clientY-c.y)<10;
+ if(tap&&quiz.on)quizTap(e.clientX,e.clientY);else if(tap&&gun.on)gunShoot(e.clientX,e.clientY);});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
 document.addEventListener("pointerup",endPtr);document.addEventListener("pointercancel",endPtr);
 window.addEventListener("wheel",e=>{if(!started)return;camZoom=clamp(camZoom*(e.deltaY>0?1.08:.93),.55,1.9);},{passive:true});
