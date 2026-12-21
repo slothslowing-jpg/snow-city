@@ -217,6 +217,10 @@ body.quiz #minimap{top:calc(62px + env(safe-area-inset-top))}
 #tAns .ok{background:#2bc27f;color:#fff}#tAns .no{background:#e2453b;color:#fff}
 #tAns .sel{outline:3px solid #fff}
 #teacher label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}#teacher label input{width:20px;height:20px;min-height:0;flex:none}
+#tAutoBox{padding:10px;border-radius:12px;background:rgba(255,226,122,.08);border:1px solid rgba(255,226,122,.35);margin-bottom:10px}
+#tAutoBox .tRow{margin:8px 0 0}#tAutoNote{font-size:13px;color:#ffe27a;margin-top:6px}
+#tAns td.done{color:#5cff9a;font-weight:900}
+#teacher .dim{opacity:.4;pointer-events:none}
 #teacher details{margin-top:6px}#teacher summary{cursor:pointer;font-weight:800;margin-bottom:8px}
 #deadMsg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;padding:14px 22px;font-size:20px;font-weight:900;text-align:center;display:none;pointer-events:none}
 #tbShoot{width:80px;height:80px;right:calc(18px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));background:rgba(200,30,40,.7)}
@@ -327,7 +331,10 @@ body.touch.playing.gunmode #tbShoot{display:flex}
   <div class="tHead"><div><h2>👩‍🏫 老師後台</h2><div id="tCode"></div><div id="tConn"></div></div><button class="btn alt" id="tLeave">🏠 離開</button></div>
   <div class="tGrid">
    <section class="panel tBox"><h3>① 出題</h3>
-    <div class="tRow"><select id="tBook"></select><select id="tType"><option value="w">單字題（給中文找英文單字）</option><option value="s">句子題（給中文句子組英文句子）</option></select><button class="btn" id="tRand">🎲 隨機出一題</button></div>
+    <div class="tRow"><select id="tBook"></select><select id="tType"><option value="w">單字題（給中文找英文單字）</option><option value="s">句子題（給中文句子組英文句子）</option><option value="m">單字＋句子混合</option></select><button class="btn" id="tRand">🎲 隨機出一題</button></div>
+    <div id="tAutoBox"><label><input type="checkbox" id="tAutoQ"> 🤖 電腦隨機出題：每位學生各自拿到隨機題目，系統自動批改</label>
+     <div class="tRow"><span>目標：答對</span><select id="tGoal"><option value="5">5 題</option><option value="10" selected>10 題</option><option value="15">15 題</option><option value="20">20 題</option></select><button class="btn" id="tAutoGo">▶ 開始</button></div>
+     <div id="tAutoNote"></div></div>
     <div id="tList"></div>
     <details><summary>✏️ 自己出題</summary><div class="tRow"><input id="tZh" placeholder="中文題目，例如：我喜歡貓。" maxlength="40"><input id="tEn" placeholder="英文答案，例如：I like cats" maxlength="60"><button class="btn" id="tCustom">出這題</button></div></details>
    </section>
@@ -1286,11 +1293,12 @@ const QBANK=[
 ];
 
 const QWORDS=[...new Set(QBANK.flatMap(b=>b.w.map(x=>x[0]).concat(b.s.flatMap(x=>x[1].split(" ")))))];
-const quiz={sel:-1,balloons:[],on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,boxes:[],pops:[],nextT:0};
+const quiz={autoId:0,autoC:0,autoW:0,autoDone:false,goal:0,sel:-1,balloons:[],on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,boxes:[],pops:[],nextT:0};
 function qWords(str){return String(str).toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);}
 function qShow(w){return w==="i"?"I":w;}
 function qSentence(ws){const t=ws.map(qShow).join(" ");return t.charAt(0).toUpperCase()+t.slice(1);}
 function qCheck(q,ws){return !!q&&qWords(q.en).join(" ")===ws.map(w=>w.toLowerCase()).join(" ");}
+function quizAuto(){return !mp.solo&&!!mp.teacher&&!!mp.teacher.auto&&typeof mp.teacher.auto==="object"&&!!mp.teacher.auto.on;}
 function quizOn(){return started&&!mp.home&&mp.joined&&((mp.solo&&quiz.solo)||(!mp.solo&&!!mp.teacher));}
 function qBookOf(id){return QBANK.find(b=>b.id===id)||QBANK[0];}
 function qMake(book,type){ // one random question from a book: w = word, s = sentence
@@ -1299,7 +1307,8 @@ function qMake(book,type){ // one random question from a book: w = word, s = sen
 function quizSetQ(q){quiz.q=q;quiz.got=[];quiz.sub=null;quiz.res=null;quiz.tries=0;
  quiz.sel=-1;
  if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);while(quiz.balloons.length)quizDropBalloon(0);}}
-function quizNextSolo(){const sel=$("qzBook").value,ty=$("qzType").value;quizSetQ(qMake(sel,ty));}
+function quizNextSolo(){if(quizAuto()){const au=mp.teacher.auto;if(quiz.autoDone)return;quizSetQ(qMake(QBANK.some(b=>b.id===au.b)?au.b:"3a",["w","s","m"].includes(au.t)?au.t:"w"));return;}
+ const sel=$("qzBook").value,ty=$("qzType").value;quizSetQ(qMake(sel,ty));}
 function quizPickWord(){
  const q=quiz.q;if(q){const need=qWords(q.en).slice();for(const g of quiz.got){const i=need.indexOf(g);if(i>=0)need.splice(i,1);}
   if(need.length&&Math.random()<.42)return need[Math.floor(Math.random()*need.length)];
@@ -1338,8 +1347,12 @@ function quizTap(sx,sy){let best=-1,bd=70;const v=new T.Vector3(),me=focusPos();
 function quizSubmit(){
  if(!quiz.q){say("老師還沒出題喔",1600);return;}if(!quiz.got.length){say("先撞破禮物盒收集單字！",1800);return;}
  quiz.tries++;
- if(mp.solo){const ok=qCheck(quiz.q,quiz.got);quiz.res={ok,auto:true};
-  if(ok){quiz.score++;Snd.collect();pop("✔ 答對了！");quiz.nextT=2.2;}else{Snd.crash(3);}
+ if(mp.solo||quizAuto()){const ok=qCheck(quiz.q,quiz.got);quiz.res={ok,auto:true};
+  if(ok){quiz.score++;Snd.collect();
+   if(quizAuto()){quiz.autoC++;const g=quiz.goal;if(quiz.autoC>=g){quiz.autoDone=true;pop("🎉 完成 "+g+" 題！");say("🎉 恭喜！你答對 "+g+" 題，完成任務！",4000);}else{pop("✔ 答對了！"+quiz.autoC+"/"+g);quiz.nextT=2.2;}
+    mpPush({ap:{id:quiz.autoId,c:quiz.autoC,w:quiz.autoW,d:quiz.autoDone?Date.now():0}});}
+   else{pop("✔ 答對了！");quiz.nextT=2.2;}}
+  else{Snd.crash(3);if(quizAuto()){quiz.autoW++;mpPush({ap:{id:quiz.autoId,c:quiz.autoC,w:quiz.autoW,d:0}});}}
   return;}
  quiz.subN++;quiz.sub={id:quiz.q.id,n:quiz.subN,w:quiz.got.slice(0,14)};quiz.res=null;mpPush({qa:quiz.sub});Snd.tone(660,.12,"triangle",.14);}
 function updateQuiz(dt){
@@ -1351,7 +1364,11 @@ function updateQuiz(dt){
  for(const id of ["mTimer","wait","board","result"])$(id).style.display="none";
  const me=focusPos();
  // question from the teacher (or the next practice question)
- if(!mp.solo){const tq=mp.teacher.qz;
+ if(quizAuto()){const au=mp.teacher.auto;
+  if(+au.id!==quiz.autoId){quiz.autoId=+au.id||0;quiz.autoC=0;quiz.autoW=0;quiz.autoDone=false;quiz.goal=Math.max(1,Math.min(50,+au.goal||10));quiz.score=0;quiz.nextT=0;
+   mpPush({ap:{id:quiz.autoId,c:0,w:0,d:0}});say("🤖 老師開始電腦出題：答對 "+quiz.goal+" 題就完成！",3600);quizNextSolo();}
+  else if(!quiz.q&&!quiz.autoDone)quizNextSolo();}
+ else if(!mp.solo){if(quiz.autoId){quiz.autoId=0;quiz.autoDone=false;quizSetQ(null);}const tq=mp.teacher.qz;
   if(tq&&typeof tq==="object"&&(!quiz.q||quiz.q.id!==tq.id))quizSetQ({id:+tq.id||0,t:tq.t==="s"?"s":"w",zh:String(tq.zh||"").slice(0,60),en:String(tq.en||"").slice(0,80),b:typeof tq.b==="string"?tq.b:""});
   else if(!tq&&quiz.q)quizSetQ(null);
   const g=mp.teacher.gr&&mp.teacher.gr[mp.myPeer];
@@ -1359,7 +1376,7 @@ function updateQuiz(dt){
    if(g[2]){Snd.collect();pop("✔ 老師批改：答對了！");}else Snd.crash(3);}}
   const sc=mp.teacher.sc&&mp.teacher.sc[mp.myPeer];quiz.score=+sc||0;}
  else if(!quiz.q)quizNextSolo();
- if(quiz.nextT>0){quiz.nextT-=dt;if(quiz.nextT<=0&&mp.solo)quizNextSolo();}
+ if(quiz.nextT>0){quiz.nextT-=dt;if(quiz.nextT<=0&&(mp.solo||quizAuto()))quizNextSolo();}
  // gift boxes: smash to reveal a word
  while(quiz.boxes.length<24)quizSpawn(me);
  for(let i=quiz.boxes.length-1;i>=0;i--){const b=quiz.boxes[i],d=Math.hypot(b.x-me.x,b.z-me.z);
@@ -1378,18 +1395,19 @@ function updateQuiz(dt){
 }
 let qzHudKey="";
 function quizHud(){if(quiz.sel>=quiz.got.length)quiz.sel=-1;
- const q=quiz.q,res=quiz.res,key=JSON.stringify([q&&q.id,quiz.got,res,quiz.sub&&quiz.sub.n,quiz.score,quiz.tries,quiz.sel]);if(key===qzHudKey)return;qzHudKey=key;
+ const q=quiz.q,res=quiz.res,auto=quizAuto(),key=JSON.stringify([q&&q.id,quiz.got,res,quiz.sub&&quiz.sub.n,quiz.score,quiz.tries,quiz.sel,auto,quiz.autoC,quiz.autoDone]);if(key===qzHudKey)return;qzHudKey=key;
  const Q=$("qzQ");Q.textContent="";
  if(!q){Q.textContent="⏳ 等老師出題…";}
- else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"撞破禮物盒變出單字氣球，收集單字排成句子":"撞破禮物盒變出單字氣球，找到對應的英文單字")+"　｜　我的分數 "+quiz.score;Q.append(sm);}
+ else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"撞破禮物盒變出單字氣球，收集單字排成句子":"撞破禮物盒變出單字氣球，找到對應的英文單字")+(auto?"　｜　答對 "+quiz.autoC+" / "+quiz.goal:"　｜　我的分數 "+quiz.score);Q.append(sm);}
+ if(auto&&quiz.autoDone){Q.textContent="🎉 完成！你答對了 "+quiz.goal+" 題";const sm=document.createElement("small");sm.textContent="等老師公布結果，或繼續在城市裡逛逛";Q.append(sm);}
  const C=$("qzChips");C.textContent="";
  if(!quiz.got.length){const ph=document.createElement("span");ph.className="ph";ph.textContent="碰到單字氣球（或點它）就會收進這裡；點單字可以左右移動或刪除";C.append(ph);}
  quiz.got.forEach((w,i)=>{const b=document.createElement("button");b.type="button";b.textContent=qShow(w);if(i===quiz.sel)b.className="sel";
   b.addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=quiz.sel===i?-1:i;});C.append(b);});
  const on=quiz.sel>=0;$("qzMove").style.display=on?"flex":"none";$("qzAct").style.display=on?"none":"flex";
  const M=$("qzMsg");let t="",col="#fff";
- if(res&&res.ok){t="✔ 答對了！"+(mp.solo?"下一題馬上來…":"");col="#5cff9a";}
- else if(res&&!res.ok){t="✘ 不對喔，改一改再送出"+(mp.solo&&quiz.tries>=2?"｜答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en):"");col="#ff8a80";}
+ if(res&&res.ok){t="✔ 答對了！"+((mp.solo||auto)&&!quiz.autoDone?"下一題馬上來…":"");col="#5cff9a";}
+ else if(res&&!res.ok){t="✘ 不對喔，改一改再送出"+((mp.solo||auto)&&quiz.tries>=2?"｜答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en):"");col="#ff8a80";}
  else if(quiz.sub&&q&&quiz.sub.id===q.id&&!mp.solo)t="📨 已送出，等老師批改…";
  M.textContent=t;M.style.color=col;
 }
@@ -1403,17 +1421,24 @@ $("qzSend").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quizSu
 for(const id of ["qzBook","tBook"])$(id).innerHTML=QBANK.map(b=>'<option value="'+b.id+'">'+b.n+'</option>').join("");
 
 /* ---------- teacher screen ---------- */
-const tch={on:false,qz:null,gr:{},sc:{},hist:[]};
-function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",j:mp.j,md:"quiz",qz:tch.qz,gr:tch.gr,sc:tch.sc}).catch(()=>{});}
+const tch={on:false,qz:null,gr:{},sc:{},hist:[],auto:null};
+function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",j:mp.j,md:"quiz",qz:tch.auto?null:tch.qz,gr:tch.gr,sc:tch.sc,auto:tch.auto}).catch(()=>{});}
 function teacherStart(){
  const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));
  const nm=$("mpName").value.trim().slice(0,8);mp.name=nm||"老師";mp.code=code;mp.role="t";mp.joined=true;mp.j=Date.now();tch.on=true;
  $("loading").style.display="none";$("teacher").style.display="block";$("tCode").textContent="房間代碼 "+code+"：請學生輸入這 4 個數字加入";
  teacherList();teacherPush();teacherRender();}
 function teacherStudents(){return mp.peers.filter(q=>!q.sameTab&&q.presence&&q.presence.role!=="t"&&typeof q.presence.n==="string"&&q.presence.n.trim());}
-function teacherAsk(q){tch.qz=q;tch.gr={};teacherPush();teacherList();teacherRender(true);}
+function teacherAutoUi(){const on=!!tch.auto;$("tAutoGo").textContent=on?"⏹ 停止電腦出題":"▶ 開始";$("tAutoQ").checked=on||$("tAutoQ").checked;
+ for(const id of ["tList","tRand"])$(id).classList.toggle("dim",on);
+ $("tAutoNote").textContent=on?"進行中："+qBookOf(tch.auto.b).n+"・"+({w:"單字題",s:"句子題",m:"單字＋句子"})[tch.auto.t]+"・答對 "+tch.auto.goal+" 題就完成":"";}
+function teacherAutoToggle(){
+ if(tch.auto){tch.auto=null;}
+ else{if(!$("tAutoQ").checked){$("tAutoQ").checked=true;}tch.auto={on:1,id:Date.now(),b:$("tBook").value,t:$("tType").value,goal:+$("tGoal").value||10};tch.qz=null;tch.gr={};}
+ teacherAutoUi();teacherPush();teacherRender(true);}
+function teacherAsk(q){if(tch.auto){tch.auto=null;teacherAutoUi();}tch.qz=q;tch.gr={};teacherPush();teacherList();teacherRender(true);}
 function teacherList(){
- const b=qBookOf($("tBook").value),t=$("tType").value,L=$("tList");L.textContent="";
+ const b=qBookOf($("tBook").value),t=$("tType").value==="s"?"s":"w",L=$("tList");L.textContent="";
  for(const it of (t==="w"?b.w:b.s)){const zh=t==="w"?it[1]:it[0],en=t==="w"?it[0]:qSentence(qWords(it[1]));
   const btn=document.createElement("button");btn.type="button";const bb=document.createElement("b");bb.textContent=zh;const sp=document.createElement("span");sp.textContent=en;btn.append(bb,sp);
   if(tch.qz&&tch.qz.zh===zh)btn.className="on";
@@ -1424,7 +1449,17 @@ function teacherRender(force){
  const st=teacherStudents(),q=tch.qz;
  $("tConn").textContent=(mp.room?(mp.room.kind==="peer"?(mp.room.ready?"✅ 已連線":"⏳ 連線中…"):"✅ 已連線"):"❌ 沒有連線")+"　｜　學生 "+st.length+" 人";
  if(q&&$("tAuto").checked){let ch=false;for(const s of st){const a=s.presence.qa;if(a&&+a.id===q.id){const g=tch.gr[s.peer];if(!g||+g[1]!==+a.n){teacherGrade(s.peer,a,qCheck(q,Array.isArray(a.w)?a.w.map(String):[]),true);ch=true;}}}if(ch)teacherPush();}
- const key=JSON.stringify([q&&q.id,st.map(s=>[s.peer,s.presence.n,s.presence.qa]),tch.gr,tch.sc]);if(!force&&key===tKey)return;tKey=key;
+ const key=JSON.stringify([q&&q.id,st.map(s=>[s.peer,s.presence.n,s.presence.qa,s.presence.ap]),tch.gr,tch.sc,tch.auto]);if(!force&&key===tKey)return;tKey=key;
+ if(tch.auto){const au=tch.auto,N=$("tNow");N.textContent="🤖 電腦隨機出題中";const sm=document.createElement("small");sm.textContent=qBookOf(au.b).n+"｜目標：答對 "+au.goal+" 題";N.append(sm);
+  const A=$("tAns");A.textContent="";if(!st.length){A.textContent="還沒有學生加入。";return;}
+  const rows=st.map(s=>{const ap=s.presence.ap,cur=ap&&+ap.id===au.id;return {n:s.presence.n.slice(0,8),c:cur?Math.min(au.goal,+ap.c||0):0,w:cur?+ap.w||0:0,d:cur&&+ap.d>0?+ap.d:0};});
+  const fin=rows.filter(r=>r.d).sort((a,b)=>a.d-b.d);
+  rows.sort((a,b)=>(b.d?1:0)-(a.d?1:0)||(a.d&&b.d?a.d-b.d:b.c-a.c));
+  const tb=document.createElement("table");tb.innerHTML="<tr><th>學生</th><th>答對</th><th>答錯</th><th>狀態</th></tr>";
+  for(const r of rows){const tr=document.createElement("tr");const c1=document.createElement("td");c1.textContent=r.n;const c2=document.createElement("td");c2.className="w";c2.textContent=r.c+" / "+au.goal;
+   const c3=document.createElement("td");c3.textContent=r.w;const c4=document.createElement("td");if(r.d){c4.className="done";c4.textContent="🎉 完成・第 "+(fin.indexOf(r)+1)+" 名";}else c4.textContent="作答中…";
+   tr.append(c1,c2,c3,c4);tb.append(tr);}
+  A.append(tb);return;}
  const N=$("tNow");N.textContent="";
  if(q){N.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent="答案："+(q.t==="s"?qSentence(qWords(q.en)):q.en);N.append(sm);}else N.textContent="還沒出題：從左邊點一題，或按「隨機出一題」";
  const A=$("tAns");A.textContent="";
@@ -1443,6 +1478,8 @@ function teacherRender(force){
 function teacherGrade(peer,a,ok){const g=tch.gr[peer];const was=g&&+g[0]===tch.qz.id&&g[2];
  tch.gr[peer]=[tch.qz.id,+a.n||0,ok?1:0];if(ok&&!was)tch.sc[peer]=(tch.sc[peer]||0)+1;else if(!ok&&was)tch.sc[peer]=Math.max(0,(tch.sc[peer]||0)-1);}
 $("btnTeacher").addEventListener("click",teacherStart);
+$("tAutoGo").addEventListener("click",teacherAutoToggle);
+$("tAutoQ").addEventListener("change",()=>{if(!$("tAutoQ").checked&&tch.auto)teacherAutoToggle();});
 $("tBook").addEventListener("change",teacherList);$("tType").addEventListener("change",teacherList);
 $("tRand").addEventListener("click",()=>{const t=$("tType").value;teacherAsk(qMake($("tBook").value,t));});
 $("tCustom").addEventListener("click",()=>{const zh=$("tZh").value.trim().slice(0,40),en=qWords($("tEn").value).join(" ");if(!zh||!en){$("tZh").focus();return;}
