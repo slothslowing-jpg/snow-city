@@ -595,10 +595,163 @@ function building(b,cols,x,z,w,d,h,col,rnd,front){
  b.add("glow","box",x+ox+fx*.1,1.4,z+oz+fz*.1,1.4,2.2,.06,P.lamp,ry);
  if(rnd(9)<.6){const aw=Math.min(fx?d:w,10)*.8;b.add("solid","box",x+ox+fx*.8,3.4,z+oz+fz*.8,aw,.25,1.6,AWN[Math.floor(rnd(10)*AWN.length)],ry);}
 }
+/* ---------- big facilities: highways, airports and landmarks ---------- */
+const md=(a,n)=>((a%n)+n)%n;
+const FX={deck:C(0x8d969d),deckSide:C(0x6f7a82),barrier:C(0xe9edf0),green:C(0x1f7a4a),grass:C(0x6d9b5a),track:C(0xb0553f),glass:C(0x7fb3d6),
+ white:C(0xf2f5f7),fire:C(0xc8302c),police:C(0x2f5fb3),steel:C(0x9aa4ab),dark:C(0x2b3238),rail:C(0x55606a),sleeper:C(0x6b4b35),
+ apron:C(0xc9d0d5),runway:C(0x2f363c),yellow:C(0xf2c230),plane:C(0xf4f6f8),tail:C(0x2a7bd0),tail2:C(0xc92735),tank:C(0xdfe5ea)};
+function airportAt(cx,cz){const a=md(cx-6,20),z=md(cz+8,20);return a<3&&z<3?[a,z]:null;} // a 3x3 chunk airport every 20 chunks; the first is east of the start
+function hwyRowAt(cz){return md(cz,10)===5;}
+function hwyColAt(cx){return md(cx,10)===5;}
+function fxLabel(labels,text,col,x,y,z,s=1){labels.push([text,col,x,y,z,s]);}
+function fxLabelsBuild(root,labels){for(const [t,c,x,y,z,s] of labels){const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,fog:true}));sp.scale.set(16*s,4*s,1);
+ sp.position.set(x,y,z);labelTexture(t,c,sp);sp.updateMatrix();root.add(sp);}}
+// rotate a local offset (lx along, lz across) the same way Builder does
+function rot(x,z,lx,lz,ry){const c=Math.cos(ry),s=Math.sin(ry);return [x+lx*c+lz*s,z-lx*s+lz*c];}
+function plane(b,cols,x,z,ry,s,tail){
+ const at=(lx,lz)=>rot(x,z,lx*s,lz*s,ry);let p;
+ p=at(0,0);b.add("shiny","sphere",p[0],3.2*s,p[1],28*s,4.2*s,4.2*s,FX.plane,ry);
+ for(const side of [-1,1]){p=at(1,side*2.05);b.add("glow","box",p[0],3.7*s,p[1],16*s,.35*s,.08*s,C(0xbfe6ff),ry);}
+ p=at(1.5,0);b.add("solid","box",p[0],2.6*s,p[1],5.5*s,.45*s,30*s,FX.plane,ry);
+ for(const side of [-1,1]){p=at(2.5,side*6.5);b.add("solid","sphere",p[0],1.9*s,p[1],4.4*s,1.6*s,1.6*s,FX.steel,ry);}
+ p=at(-11.8,0);b.add("solid","box",p[0],6.2*s,p[1],3.6*s,6*s,.5*s,tail,ry);
+ p=at(-12,0);b.add("solid","box",p[0],3.9*s,p[1],2.8*s,.35*s,10*s,FX.plane,ry);
+ for(const [lx,lz] of [[9,0],[1,-2.6],[1,2.6]]){p=at(lx,lz);b.add("solid","cyl",p[0],.75*s,p[1],.35*s,1.5*s,.35*s,FX.dark);}
+ const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),ex=(14*c+2.2*sn)*s,ez=(14*sn+2.2*c)*s;
+ cols.push({x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez,h:5.3*s,t:"prop"});
+}
+/* elevated highway through the middle of a row (axis "x") or column (axis "z") of blocks */
+function highway(b,cols,labels,ox,oz,axis,ramp,cross,num){
+ const W=(u,v)=>axis==="x"?[ox+u,oz+30+v]:[ox+30+v,oz+u];
+ const put=(grp,sh,u,y,v,su,sy,sv,col)=>{const p=W(u,v);if(axis==="x")b.add(grp,sh,p[0],y,p[1],su,sy,sv,col);else b.add(grp,sh,p[0],y,p[1],sv,sy,su,col);};
+ const col=(u0,u1,v0,v1,h,y0,t)=>{const a=W(u0,v0),c=W(u1,v1);const o={x0:Math.min(a[0],c[0]),x1:Math.max(a[0],c[0]),z0:Math.min(a[1],c[1]),z1:Math.max(a[1],c[1]),h,t:t||"prop"};if(y0!=null)o.y0=y0;cols.push(o);};
+ const H=9,HW=11,segs=ramp?[[-60,-40,H],[40,60,H]]:[[-60,60,H]];
+ const inCross=u=>cross&&u>17&&u<43;
+ for(const [u0,u1,h] of segs){const L=u1-u0,uc=(u0+u1)/2;
+  put("solid","box",uc,h-.55,0,L,1.1,HW*2,FX.deck);put("solid","box",uc,h-1.25,0,L,.4,HW*2-3,FX.deckSide);
+  col(u0,u1,-HW,HW,h,h-1.2,"hwy");
+  for(let u=u0+2;u<u1;u+=8)for(const v of [-5.5,5.5])if(!inCross(u))put("flat","box",u,h+.02,v,3,.03,.22,P.line);
+  // median barrier and side railings (left open where two highways cross)
+  const parts=cross?[[u0,Math.min(u1,17)],[Math.max(u0,43),u1]].filter(p=>p[1]-p[0]>.5):[[u0,u1]];
+  for(const [a,c] of parts){const m=(a+c)/2,l=c-a;
+   put("solid","box",m,h+.5,0,l,1,.6,FX.barrier);col(a,c,-.3,.3,h+1,h-.5);
+   for(const v of [-HW+.25,HW-.25]){put("solid","box",m,h+.55,v,l,1.1,.5,FX.barrier);col(a,c,v-.25,v+.25,h+1.1,h-.5);}}
+  for(const u of [-45,-15,15,45])if(u>u0+1&&u<u1-1&&!(Math.abs(u)<9))for(const v of [-6,6]){put("solid","cyl",u,(h-1.2)/2,v,1.8,h-1.2,1.8,FX.steel);col(u-.9,u+.9,v-.9,v+.9,h-1.2,null);}
+  for(const u of [-30,30])if(u>u0&&u<u1&&!inCross(u))for(const v of [-HW+.3,HW-.3]){put("solid","cyl",u,h+3,v,.22,6,.22,P.pole);put("glow","box",u,h+6.1,v-Math.sign(v)*.8,1.6,.25,.6,P.lamp);}
+ }
+ if(ramp){ // the road comes down to street level in the middle of this block and climbs again
+  const steps=18,len=28;
+  for(const [s0,dir] of [[-40,1],[12,-1]])for(let k=0;k<steps;k++){
+   const hk=dir>0?H-(k+1)*.5:(k+1)*.5,u=s0+k*len/steps,uc=u+len/steps/2;
+   if(hk<=0)continue;put("solid","box",uc,hk/2,0,len/steps+.02,hk,HW*2,k%2?FX.deck:FX.deckSide);col(u,u+len/steps,-HW,HW,hk,null,"hwy");}
+  put("flat","box",0,.04,0,24,.06,HW*2,P.road);col(-12,12,-HW,HW,0,null,"hwy");
+  const p=W(0,HW+4);fxLabel(labels,"⬆ 國道 "+num+" 號入口","#3ddc84",p[0],6,p[1],.8);
+ }else{ // overhead sign
+  put("solid","box",-50,H+6.5,0,.5,2.6,14,FX.green);for(const v of [-7.5,7.5])put("solid","cyl",-50,H+3.2,v,.3,6.4,.3,P.pole);
+  const p=W(-50,0);fxLabel(labels,"🛣️ 國道 "+num+" 號","#3ddc84",p[0],H+10,p[1],.75);}
+}
+/* one block (42 x 42 at BX, BZ) turned into a landmark */
+function landmark(b,cols,labels,kind,BX,BZ,rnd){
+ const bld=(x,z,w,d,h,c,grp="facade")=>{b.add(grp,"box",x,h/2,z,w,h,d,c);b.add("solid","box",x,h+.2,z,w+.4,.4,d+.4,P.roof);cols.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:h+.4,t:"bld"});};
+ const post=(x,z,h,r=.4)=>{b.add("solid","cyl",x,h/2,z,r,h,r,P.pole);cols.push({x0:x-r/2,x1:x+r/2,z0:z-r/2,z1:z+r/2,h,t:"prop"});};
+ b.add("flat","box",BX,.06,BZ,42,.1,42,P.plaza);
+ if(kind===0){ // stadium
+  b.add("flat","box",BX,.12,BZ,26,.05,20,FX.grass);b.add("flat","box",BX,.16,BZ,.3,.02,20,P.white);
+  for(let i=0;i<32;i++){const a=i/32*6.283;
+   const x=BX+Math.cos(a)*18,z=BZ+Math.sin(a)*15.5,ry=Math.atan2(Math.cos(a)*18,Math.sin(a)*15.5);
+   if(i===8)continue; // the gate
+   b.add("solid","box",x,2,z,3.8,4,3,FACADES[i%2?2:7],ry);b.add("solid","box",x+Math.cos(a)*1.6,4.6,z+Math.sin(a)*1.6,3.8,1.4,1.4,AWN[i%5],ry);
+   cols.push({x0:x-1.8,x1:x+1.8,z0:z-1.8,z1:z+1.8,h:5.3,t:"bld"});}
+  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){post(BX+sx*19.5,BZ+sz*19.5,20);b.add("glow","box",BX+sx*19.5,20.3,BZ+sz*19.5,3.4,1.6,.6,P.lamp,Math.PI/4*sx*sz);}
+  fxLabel(labels,"🏟️ 體育場","#ffb020",BX,26,BZ);
+ }else if(kind===1){ // gas station
+  b.add("solid","box",BX-2,5.6,BZ+4,22,.9,13,P.white);b.add("glow","box",BX-2,5.1,BZ+4,22.2,.25,13.2,C(0xff3b3b));
+  for(const [x,z] of [[-11,-1.5],[7,-1.5],[-11,9.5],[7,9.5]])post(BX+x,BZ+z,5.2,.6);
+  for(const x of [-7,-2,3]){b.add("solid","box",BX+x,1,BZ+4,1.2,2,.8,FX.fire);b.add("glow","box",BX+x,1.5,BZ+4.42,.8,.5,.05,C(0x7dff8a));cols.push({x0:BX+x-.6,x1:BX+x+.6,z0:BZ+3.6,z1:BZ+4.4,h:2,t:"prop"});}
+  bld(BX,BZ-14,20,9,5,FACADES[4]);post(BX+16,BZ+16,9,.5);b.add("glow","box",BX+16,9.6,BZ+16,4,2.4,.5,C(0xff3b3b));
+  fxLabel(labels,"⛽ 加油站","#ff5a5a",BX,13,BZ);
+ }else if(kind===2){ // hospital
+  bld(BX,BZ-4,32,22,22,FX.white);b.add("flat","box",BX,22.65,BZ-4,10,.05,10,FX.dark);
+  b.add("glow","box",BX-2.4,22.7,BZ-4,.9,.04,5,P.white);b.add("glow","box",BX+2.4,22.7,BZ-4,.9,.04,5,P.white);b.add("glow","box",BX,22.7,BZ-4,4,.04,.9,P.white);
+  b.add("glow","box",BX,16,BZ+7.08,5,1.6,.1,C(0xff2a2a));b.add("glow","box",BX,16,BZ+7.08,1.6,5,.1,C(0xff2a2a));
+  bld(BX-12,BZ+14,10,8,6,FX.white);
+  fxLabel(labels,"🏥 醫院","#ff5a6a",BX,30,BZ);
+ }else if(kind===3){ // school with a running track
+  bld(BX-6,BZ-15,28,9,11,FACADES[2]);bld(BX-16,BZ-2,8,18,11,FACADES[2]);
+  for(let i=0;i<28;i++){const a=i/28*6.283;b.add("flat","box",BX+6+Math.cos(a)*10,.13,BZ+6+Math.sin(a)*7,2.6,.04,2.6,FX.track,-a);}
+  b.add("flat","box",BX+6,.15,BZ+6,15,.04,9,FX.grass);
+  post(BX+18,BZ-6,12,.25);b.add("solid","box",BX+18,11,BZ-4.8,.08,1.6,2.4,FX.fire);
+  fxLabel(labels,"🏫 學校","#4aa8ff",BX,19,BZ);
+ }else if(kind===4){ // ferris wheel
+  const cy=17,R=13;
+  for(const z of [-2,2]){b.add("solid","box",BX-4,cy/2,BZ+z,1,cy,1,FX.steel,0);b.add("solid","box",BX+4,cy/2,BZ+z,1,cy,1,FX.steel,0);}
+  cols.push({x0:BX-5,x1:BX+5,z0:BZ-3,z1:BZ+3,h:cy,t:"bld"});
+  b.add("solid","cyl",BX,cy,BZ,2.2,4.4,2.2,FX.steel);
+  for(let i=0;i<64;i++){const a=i/64*6.283;b.add("solid","box",BX+Math.cos(a)*R,cy+Math.sin(a)*R,BZ,1.4,1.4,.6,FX.white,0);}
+  for(let s=0;s<8;s++){const a=s/8*6.283;for(let r=2;r<R;r+=1.4)b.add("solid","box",BX+Math.cos(a)*r,cy+Math.sin(a)*r,BZ,.5,.5,.4,FX.steel,0);}
+  for(let i=0;i<16;i++){const a=i/16*6.283,x=BX+Math.cos(a)*R,y=cy+Math.sin(a)*R-1.6;b.add("solid","box",x,y,BZ,1.8,2,2.4,AWN[i%5]);b.add("glow","box",x,y,BZ+1.22,1.2,.8,.05,P.lamp);}
+  for(let i=0;i<24;i++){const a=i/24*6.283;b.add("glow","lowsphere",BX+Math.cos(a)*(R+.9),cy+Math.sin(a)*(R+.9),BZ,.5,.5,.5,BULBS[i%5]);}
+  bld(BX+14,BZ+14,7,6,4,AWN[0],"solid");pine(b,cols,BX-15,BZ+14,1);pine(b,cols,BX-15,BZ-14,.9);
+  fxLabel(labels,"🎡 遊樂園","#ff7ac6",BX,cy+R+5,BZ);
+ }else if(kind===5){ // train station
+  for(const z of [5,11]){for(const v of [-.75,.75])b.add("flat","box",BX,.16,BZ+z+v,42,.12,.18,FX.rail);for(let x=-20;x<=20;x+=1.6)b.add("flat","box",BX+x,.09,BZ+z,.5,.06,2.4,FX.sleeper);}
+  b.add("solid","box",BX,.6,BZ-.5,40,1.2,6,P.paving);cols.push({x0:BX-20,x1:BX+20,z0:BZ-3.5,z1:BZ+2.5,h:1.2,t:"prop"});
+  b.add("solid","box",BX,5.6,BZ-.5,34,.4,5,FX.green);for(const x of [-15,-5,5,15])post(BX+x,BZ-.5,5.4,.4);
+  bld(BX,BZ-13,30,10,9,FACADES[0]);b.add("glow","box",BX,6,BZ-7.9,10,1.6,.1,C(0xbfe6ff));
+  for(let k=0;k<3;k++){const x=BX-12+k*12.5;b.add("solid","box",x,2.1,BZ+5,11.6,3.4,3,k?C(0xf2f5f7):FX.tail);b.add("glow","box",x,2.6,BZ+3.48,10,.8,.05,C(0xbfe6ff));b.add("solid","box",x,.9,BZ+5,11,.6,2.6,FX.dark);
+   cols.push({x0:x-5.8,x1:x+5.8,z0:BZ+3.5,z1:BZ+6.5,h:3.8,t:"prop"});}
+  fxLabel(labels,"🚉 火車站","#3ddc84",BX,17,BZ);
+ }else if(kind===6){ // fire station
+  bld(BX,BZ-6,30,18,10,FX.fire);for(const x of [-9,0,9]){b.add("solid","box",BX+x,3,BZ+3.08,7,6,.12,P.white);b.add("solid","box",BX+x,3,BZ+3.15,6.6,.15,.05,FX.steel);}
+  bld(BX+17,BZ-10,5,5,18,FX.fire);
+  fxLabel(labels,"🚒 消防局","#ff5a5a",BX,22,BZ);
+ }else if(kind===7){ // police station
+  bld(BX,BZ-6,30,16,12,FX.police);b.add("solid","box",BX,6,BZ+2.1,30.2,1.4,.2,P.white);
+  post(BX+10,BZ+10,8,.3);b.add("glow","box",BX+10,8.3,BZ+10,1.6,.6,.6,C(0x3ad9ff));
+  fxLabel(labels,"🚓 警察局","#4aa8ff",BX,20,BZ);
+ }else{ // shopping mall
+  bld(BX,BZ-2,38,30,16,FX.glass,"shiny");b.add("solid","box",BX,8,BZ+13.2,24,.6,3,P.white);
+  for(let x=-16;x<=16;x+=4)b.add("glow","box",BX+x,15.3,BZ+13.05,.5,.5,.1,BULBS[(x+16)/4%5]);
+  fxLabel(labels,"🛍️ 百貨公司","#ffb020",BX,24,BZ);
+ }
+}
+/* one chunk of a 3 x 3 chunk airport */
+function airport(b,cols,labels,ox,oz,ax,az){
+ b.add("flat","box",ox,.04,oz,CHUNK,.06,CHUNK,FX.apron);
+ if(az===1){ // runway with lights, and a taxiway
+  b.add("flat","box",ox,.08,oz,CHUNK,.05,44,FX.runway);cols.push({x0:ox-HALF,x1:ox+HALF,z0:oz-22,z1:oz+22,h:0,t:"rwy"});
+  for(let u=-56;u<60;u+=16)b.add("flat","box",ox+u,.11,oz,8,.02,.9,P.white);
+  for(let u=-58;u<60;u+=8)for(const v of [-21,21])b.add("glow","box",ox+u,.2,oz+v,.4,.25,.4,ax===1?P.lamp:C(0x7dff8a));
+  if(ax!==1)for(let v=-18;v<=18;v+=3.6)b.add("flat","box",ox+(ax===0?-50:50),.11,oz+v,10,.02,1.6,P.white);
+  b.add("flat","box",ox,.08,oz-38,CHUNK,.05,16,FX.runway);for(let u=-56;u<60;u+=8)b.add("flat","box",ox+u,.11,oz-38,4,.02,.35,FX.yellow);
+  cols.push({x0:ox-HALF,x1:ox+HALF,z0:oz-46,z1:oz-30,h:0,t:"rwy"});
+  if(ax===1){post2(b,cols,ox,oz+40,12);b.add("solid","cone",ox+2.2,11.2,oz+40,1.2,4,1.2,C(0xff7a3c));fxLabel(labels,"✈️ 跑道","#ffcf3f",ox,14,oz+46,.8);}
+  if(ax===0)plane(b,cols,ox+10,oz-38,0,1,FX.tail2);
+ }else if(az===0){ // terminal, gates and the control tower
+  if(ax===1){b.add("shiny","box",ox,7,oz-20,100,14,26,FX.glass);b.add("solid","box",ox,14.6,oz-20,104,1.2,30,P.white);cols.push({x0:ox-50,x1:ox+50,z0:oz-33,z1:oz-7,h:15.2,t:"bld"});
+   for(const x of [-30,0,30]){b.add("solid","box",ox+x,5,oz-1,4,3,12,P.white);cols.push({x0:ox+x-2,x1:ox+x+2,z0:oz-7,z1:oz+5,h:6.5,y0:3.5,t:"prop"});
+    plane(b,cols,ox+x,oz+20,-Math.PI/2,1,[FX.tail,FX.tail2,FX.green][(x/30+1)|0]);}
+   fxLabel(labels,"✈️ 國際機場","#4aa8ff",ox,24,oz-20,1.2);}
+  else if(ax===0){b.add("solid","cyl",ox+20,16,oz-15,5,32,5,P.white);b.add("shiny","cyl",ox+20,34.5,oz-15,10,5,10,FX.glass);b.add("solid","cyl",ox+20,37.5,oz-15,11,1,11,FX.dark);
+   cols.push({x0:ox+17,x1:ox+23,z0:oz-18,z1:oz-12,h:38,t:"bld"});fxLabel(labels,"🗼 塔台","#ffffff",ox+20,44,oz-15,.8);
+   for(let i=0;i<5;i++)for(let j=0;j<3;j++){const x=ox-40+i*7,z=oz-40+j*9;b.add("solid","box",x,.8,z,2.4,1.4,4.4,AWN[(i+j)%5]);cols.push({x0:x-1.2,x1:x+1.2,z0:z-2.2,z1:z+2.2,h:1.6,t:"prop"});}}
+  else{plane(b,cols,ox-15,oz+5,-Math.PI/2,1.15,FX.tail);for(const x of [20,32]){b.add("solid","cyl",ox+x,5,oz-30,9,10,9,FX.tank);cols.push({x0:ox+x-4.5,x1:ox+x+4.5,z0:oz-34.5,z1:oz-25.5,h:10,t:"bld"});}}
+ }else{ // hangars, a helipad and more planes
+  if(ax===1){for(const x of [-30,30]){b.add("solid","box",ox+x,9,oz+28,40,18,30,FX.steel);b.add("solid","box",ox+x,18.8,oz+28,42,1.6,32,P.roof);b.add("solid","box",ox+x,7,oz+12.9,30,14,.3,FX.dark);
+    cols.push({x0:ox+x-20,x1:ox+x+20,z0:oz+13,z1:oz+43,h:19.6,t:"bld"});}
+   fxLabel(labels,"🛠️ 機棚","#ffffff",ox,26,oz+28,.8);}
+  else if(ax===0)plane(b,cols,ox,oz+10,Math.PI/2,.8,FX.green);
+  else{b.add("flat","box",ox,.1,oz+15,22,.06,22,FX.dark);b.add("glow","box",ox-3,.15,oz+15,1.2,.04,9,P.white);b.add("glow","box",ox+3,.15,oz+15,1.2,.04,9,P.white);b.add("glow","box",ox,.15,oz+15,6,.04,1.2,P.white);
+   fxLabel(labels,"🚁 直升機坪","#ffffff",ox,10,oz+15,.7);}
+ }
+}
+function post2(b,cols,x,z,h){b.add("solid","cyl",x,h/2,z,.3,h,.3,P.pole);cols.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2,h,t:"prop"});}
 function genChunk(cx,cz){
  const key=cx+","+cz;if(chunks.has(key))return;
- const b=new Builder(),cols=[],ox=cx*CHUNK,oz=cz*CHUNK,root=new T.Group();
+ const b=new Builder(),cols=[],labels=[],ox=cx*CHUNK,oz=cz*CHUNK,root=new T.Group();
+ const ap=airportAt(cx,cz),hr=!ap&&hwyRowAt(cz),hc=!ap&&hwyColAt(cx);
  b.add("flat","box",ox,-.25,oz,CHUNK,.5,CHUNK,P.snow);
+ if(!ap){
  for(const off of [-HALF,0]){
   b.add("flat","box",ox+off,.025,oz,12,.05,CHUNK,P.road);
   b.add("flat","box",ox,.035,oz+off,CHUNK,.05,12,P.road);
@@ -619,11 +772,17 @@ function genChunk(cx,cz){
    b.add("flat","box",ox+ix+s,.075,oz+iz+dir*9.6,.8,.02,2.6,P.zebra);
    b.add("flat","box",ox+ix+dir*9.6,.075,oz+iz+s,2.6,.02,.8,P.zebra);}
  }
+ }
  const downtown=seeded(Math.floor(cx/3),Math.floor(cz/3),7);
- for(let bx=0;bx<2;bx++)for(let bz=0;bz<2;bz++){
+ if(!ap)for(let bx=0;bx<2;bx++)for(let bz=0;bz<2;bz++){
   const BX=ox+(bx?30:-30),BZ=oz+(bz?30:-30),bs=seeded(cx*2+bx,cz*2+bz,4);
   const isSpawn=cx===0&&cz===0&&bx===1&&bz===1;
   lamp(b,cols,BX-22,BZ-22);lamp(b,cols,BX+22,BZ+22);
+  if((hr&&bz===1)||(hc&&bx===1)){ // the strip under an elevated highway
+   b.add("flat","box",BX,.06,BZ,42,.1,42,P.snow2);
+   for(const [a,c] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const q=hr?[BX+a*15,BZ+c*17]:[BX+a*17,BZ+c*15];pine(b,cols,q[0],q[1],.75+seeded(cx+a,cz+c,bx+bz)*.3);}
+   continue;}
+  if(!isSpawn&&seeded(cx*2+bx,cz*2+bz,91)<.12){landmark(b,cols,labels,Math.floor(seeded(cx*2+bx,cz*2+bz,92)*9),BX,BZ);continue;}
   if(bs<.13||isSpawn){ // snowy park
    b.add("flat","box",BX,.06,BZ,42,.1,42,P.snow2);
    if(isSpawn||seeded(cx,cz,bx*2+bz+50)<.6){xmasTree(b,cols,BX,BZ,1);gifts(b,cols,BX,BZ,7,cx*3+cz+bx+bz);}
@@ -648,10 +807,13 @@ function genChunk(cx,cz){
    }
   }
  }
- b.build(root);root.matrixAutoUpdate=false;scene.add(root);
+ if(hr)highway(b,cols,labels,ox,oz,"x",md(cx,4)===0,hc,1+md(Math.floor(cz/10),9));
+ if(hc)highway(b,cols,labels,ox,oz,"z",md(cz,4)===0,hr,2+md(Math.floor(cx/10),9));
+ if(ap)airport(b,cols,labels,ox,oz,ap[0],ap[1]);
+ b.build(root);fxLabelsBuild(root,labels);root.matrixAutoUpdate=false;scene.add(root);
  chunks.set(key,{root,cols,cx,cz});
 }
-function disposeChunk(c){scene.remove(c.root);c.root.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+function disposeChunk(c){scene.remove(c.root);c.root.traverse(o=>{if(o.isSprite){if(o.material.map)o.material.map.dispose();o.material.dispose();}else if(o.geometry)o.geometry.dispose();});}
 function focusPos(){return driving?car.position:player.position;}
 function updateChunks(force){
  const p=focusPos(),cx=Math.floor((p.x+HALF)/CHUNK),cz=Math.floor((p.z+HALF)/CHUNK);
@@ -670,7 +832,7 @@ function forNear(x,z,fn){const cx=Math.floor((x+HALF)/CHUNK),cz=Math.floor((z+HA
  const lx=x-cx*CHUNK,lz=z-cz*CHUNK,ax=lx>HALF-25?1:lx<-HALF+25?-1:0,az=lz>HALF-25?1:lz<-HALF+25?-1:0;
  const tryC=(a,b)=>{const c=chunks.get((cx+a)+","+(cz+b));if(c)for(const o of c.cols)if(fn(o))return true;return false;};
  if(tryC(0,0))return true;if(ax&&tryC(ax,0))return true;if(az&&tryC(0,az))return true;if(ax&&az&&tryC(ax,az))return true;return false;}
-function blocked(x,z,r,y=0){return forNear(x,z,o=>o.h>y+.55&&x>o.x0-r&&x<o.x1+r&&z>o.z0-r&&z<o.z1+r);}
+function blocked(x,z,r,y=0){return forNear(x,z,o=>o.h>y+.55&&!(o.y0>y+3)&&x>o.x0-r&&x<o.x1+r&&z>o.z0-r&&z<o.z1+r);}
 function groundAt(x,z,r,y=1e9){let g=0;forNear(x,z,o=>{if(o.h<=y+.6&&o.h>g&&x>o.x0-r&&x<o.x1+r&&z>o.z0-r&&z<o.z1+r)g=o.h;return false;});return g;}
 function insideBuilding(x,y,z){return forNear(x,z,o=>o.t==="bld"&&y<o.h&&x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1);}
 function roofAt(x,z){let h=0;forNear(x,z,o=>{if(o.t==="bld"&&x>o.x0+.8&&x<o.x1-.8&&z>o.z0+.8&&z<o.z1-.8&&o.h>h)h=o.h;return false;});return h;}
@@ -1816,9 +1978,9 @@ function enterExit(){
   const sp=Math.hypot(cState.vx,cState.vz);if(sp>12){say("車速太快，先減速再下車！");return;}
   const a=cState.angle;let placed=false;
   for(const side of [1,-1]){const x=car.position.x+Math.cos(a)*2.6*side,z=car.position.z-Math.sin(a)*2.6*side;
-   if(!blocked(x,z,.4)){player.position.set(x,0,z);placed=true;break;}}
-  if(!placed)player.position.set(car.position.x,groundAt(car.position.x,car.position.z,.3),car.position.z);
-  driving=false;player.visible=true;cState.vx=cState.vz=0;pState.vy=0;car.position.y=groundAt(car.position.x,car.position.z,1.5);cState.alt=car.position.y;Snd.door();say("🚶 已下車");
+   if(!blocked(x,z,.4,car.position.y)){player.position.set(x,groundAt(x,z,.3,car.position.y),z);placed=true;break;}}
+  if(!placed)player.position.set(car.position.x,groundAt(car.position.x,car.position.z,.3,car.position.y),car.position.z);
+  driving=false;player.visible=true;cState.vx=cState.vz=0;pState.vy=0;car.position.y=groundAt(car.position.x,car.position.z,1.5,car.position.y);cState.alt=car.position.y;Snd.door();say("🚶 已下車");
  }
  setModeClass();
 }
@@ -1897,7 +2059,7 @@ function updateCar(dt,inp){
  lat*=Math.exp(-(hb?1.1:8.5)*dt);
  S.vx=fx*fwd+fz*lat;S.vz=fz*fwd-fx*lat;S.fwd=fwd;S.lat=lat;
  const cp=car.position,nx=cp.x+S.vx*dt,nz=cp.z+S.vz*dt;let hit=0;
- if(V.fly){const gnd=groundAt(cp.x,cp.z,V.r);S.alt=Math.max(gnd,Math.min(180,(S.alt||0)+((inp.up?16:0)-(inp.down?16:0))*dt));cp.y=S.alt;}else cp.y=0;
+ if(V.fly){const gnd=groundAt(cp.x,cp.z,V.r,S.alt||0);S.alt=Math.max(gnd,Math.min(180,(S.alt||0)+((inp.up?16:0)-(inp.down?16:0))*dt));cp.y=S.alt;}else cp.y=groundAt(cp.x,cp.z,Math.min(V.r,.9),cp.y);
  if(!blocked(nx,cp.z,V.r,cp.y))cp.x=nx;else{hit=Math.max(hit,Math.abs(S.vx));S.vx*=-.25;}
  if(!blocked(cp.x,nz,V.r,cp.y))cp.z=nz;else{hit=Math.max(hit,Math.abs(S.vz));S.vz*=-.25;}
  vehFx(carParts,dt,true);
@@ -1978,6 +2140,9 @@ function drawMinimap(dt){
  for(let k=k0x;k<=k1x;k++){const a=tx(k*ROAD,p.z-range*1.5),b=tx(k*ROAD,p.z+range*1.5);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}
  for(let k=k0z;k<=k1z;k++){const a=tx(p.x-range*1.5,k*ROAD),b=tx(p.x+range*1.5,k*ROAD);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}
  g.stroke();
+ for(const c of chunks.values()){if(Math.abs(c.cx*CHUNK-p.x)>range+90||Math.abs(c.cz*CHUNK-p.z)>range+90)continue;
+  for(const o of c.cols){if(o.t!=="hwy"&&o.t!=="rwy")continue;g.fillStyle=o.t==="hwy"?"#e0a024":"#2f363c";const a=tx(o.x0,o.z0),b=tx(o.x1,o.z0),d=tx(o.x1,o.z1),e=tx(o.x0,o.z1);
+   g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.fill();}}
  g.fillStyle=dayT>.5?"#a8b6c1":"#3f5269";
  for(const c of chunks.values()){if(Math.abs(c.cx*CHUNK-p.x)>range+90||Math.abs(c.cz*CHUNK-p.z)>range+90)continue;
   for(const o of c.cols){if(o.t!=="bld")continue;const a=tx(o.x0,o.z0),b=tx(o.x1,o.z0),d=tx(o.x1,o.z1),e=tx(o.x0,o.z1);
