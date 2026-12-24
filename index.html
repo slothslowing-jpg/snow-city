@@ -238,6 +238,7 @@ body.quiz #minimap{top:calc(62px + env(safe-area-inset-top))}
 #tAns td small{display:block;font-size:13px;font-weight:400;color:#cfe3f3;margin-top:2px}#xRank li.mem{padding:0 10px 6px 44px;font-size:14px;font-weight:400;color:#cfe3f3}
 #teacher .xLbl{font-size:14px;font-weight:800;margin:4px 0 6px}#teacher .xNote{font-size:13px;color:#bfe3ff;line-height:1.6;margin:8px 0 0}
 #teacher .tRow input#xGoal{flex:none;width:90px;min-width:0}#teacher:not(.math) .mOnly,#teacher.math .xOnly{display:none}
+#tOld{display:none;background:#b3261e;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:800;line-height:1.5}
 #mU{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#mU button{font:inherit;font-weight:800;font-size:15px;text-align:left;min-height:42px;padding:6px 12px;color:#fff;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.3);border-radius:12px;cursor:pointer}#mU button[aria-pressed=true]{background:#2bc27f;border-color:#fff}
 #mEx{display:grid;gap:8px;margin:8px 0 12px}#mEx>div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:700;line-height:1.5}#mEx .mF{margin:6px 0}#mEx .mF svg{height:96px;width:auto;max-width:100%}#mEx .ok{color:#5cff9a}#mEx .no{color:#bfe3ff;font-weight:400;font-size:13.5px}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .15em}.fr i{font-style:normal;padding:0 .2em}.fr i+i{border-top:2px solid currentColor}
@@ -386,6 +387,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="teacher">
  <div class="tWrap">
   <div class="tHead"><div><h2>👩‍🏫 老師後台</h2><div id="tCode"></div><div id="tConn"></div></div><button class="btn alt" id="tLeave">🏠 離開</button></div>
+  <div id="tOld" role="alert"></div>
   <div id="tTabs"><button type="button" data-t="eng" aria-pressed="true">📝 英文作題</button><button type="button" data-t="times" aria-pressed="false">✖️ 九九乘法競賽</button><button type="button" data-t="math" aria-pressed="false">🔢 數學單元競賽</button></div>
   <div class="tGrid">
    <section class="panel tBox" id="tTimes"><h3>① 競賽設定</h3>
@@ -1302,6 +1304,14 @@ function renderRooms(){
   const cap=mp.tRooms.has(code)?40:MP.MAXP;btn.textContent=(mp.tRooms.has(code)?"📝 老師房 ":"房間 ")+code+" · "+n+" 人"+(n>=cap?"（已滿）":"");btn.disabled=n>=cap;btn.addEventListener("click",()=>enterRoomCode(code));box.append(btn);}
 }
 function enterRoomCode(code,solo){mp.solo=!!solo;mp.code=code;startGame();}
+// Page version: raise VER together with version.txt on every release. A page that is older than the site or the teacher's page loads itself again.
+const VER=2026122402;
+function verReload(v){if(window.claude||!/^http/.test(location.protocol))return false;
+ try{if(sessionStorage.getItem("fbc_v")===String(v))return false;sessionStorage.setItem("fbc_v",v);if(mp.joined&&!mp.solo&&/^\d{4}$/.test(mp.code))sessionStorage.setItem("fbc_re",JSON.stringify({c:mp.code,n:mp.name,t:Date.now()}));}catch(e){return false;} // once per version, never in a loop
+ location.replace(location.pathname+"?v="+v);return true;}
+function verCheck(){if(window.claude||location.protocol!=="https:"||mp.joined||tch.on)return;fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(q=>q.ok?q.text():"").then(t=>{const v=+t.trim()||0;if(v>VER&&!mp.joined&&!tch.on)verReload(v);}).catch(()=>{});}
+function verRejoin(){let o=null;try{o=JSON.parse(sessionStorage.getItem("fbc_re")||"null");sessionStorage.removeItem("fbc_re");}catch(e){}
+ if(o&&Date.now()-o.t<60000&&/^\d{4}$/.test(o.c)&&!mp.joined){$("mpName").value=String(o.n||"").slice(0,8);enterRoomCode(o.c);}}
 function createRoom(){const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));enterRoomCode(code);}
 function joinTyped(){const c=$("mpRoom").value.replace(/\D/g,"").slice(0,4);
  if(c.length===4){if((mpRooms().get(c)||0)>=(mp.tRooms.has(c)?40:MP.MAXP)){$("mpStatus").textContent="房間 "+c+" 已經滿 8 人了";return;}enterRoomCode(c);}
@@ -1327,7 +1337,7 @@ function mpGiftById(r,id){
 function mpNear(r,p){const cx=Math.floor((p.x+CELL/2)/CELL),cz=Math.floor((p.z+CELL/2)/CELL),out=[];
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)out.push(...mpCell(r,cx+a,cz+b));return out;}
 function mpPush(p){if(mp.room&&mp.joined&&!mp.solo)mp.room.presence(p).catch(()=>{});}
-function mpFull(){const p=focusPos();return {vk:parkMine(),cr:crash.ev,rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
+function mpFull(){const p=focusPos();return {v:VER,vk:parkMine(),cr:crash.ev,rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
 function mpPlayers(r){
  const list=[];
  for(const p of mp.peers){
@@ -2294,7 +2304,7 @@ $("xEndOk").addEventListener("click",()=>{$("xEnd").style.display="none";});
 const tch={on:false,qz:null,gr:{},sc:{},base:{},rt:{},hist:[],auto:null,fin:[],adj:{},stl:{},ev:null,cs:{on:1,del:[],mute:[],clr:0,m:[]},muted:[],mem:[],goals:{solo:10,team:30},tops:{solo:"3",team:"1"}}; // mem: who is in which team, {p:peer,n:name,t:team,l:points now,b:points from before a lost page,w:wrong}
 function tGoalPts(){return tch.auto?tch.auto.goal:+$("tGoal").value||50;} // a running game keeps the target it started with
 function rankPts(r,n){return Math.max(1,Math.round(5*(n-r)/Math.max(1,n)));} // 5 points at most // r = 0 for the first, n = number of students
-function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",j:mp.j,md:"quiz",qz:tch.auto?null:tch.qz,gr:tch.gr,sc:tch.sc,auto:tch.auto,gl:tGoalPts(),fin:tch.fin,adj:tch.adj,ev:tch.ev}).catch(()=>{});}
+function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",v:VER,j:mp.j,md:"quiz",qz:tch.auto?null:tch.qz,gr:tch.gr,sc:tch.sc,auto:tch.auto,gl:tGoalPts(),fin:tch.fin,adj:tch.adj,ev:tch.ev}).catch(()=>{});}
 function teacherStart(){
  const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));
  const nm=$("mpName").value.trim().slice(0,8);mp.name=nm||"老師";mp.code=code;mp.role="t";mp.joined=true;mp.j=Date.now();tch.on=true;
@@ -2398,6 +2408,7 @@ function teacherRender(force){
  if(!tch.on)return;
  const st=teacherStudents(),q=tch.qz;
  $("tConn").textContent=(mp.room?(mp.room.kind==="peer"?(mp.room.ready?"✅ 已連線":"⏳ 連線中…"):"✅ 已連線"):"❌ 沒有連線")+"　｜　學生 "+st.length+" 人";
+ {const o=st.filter(s=>!(+s.presence.v>=VER)).map(s=>s.presence.n.slice(0,8)),t=o.length?"⚠️ 這些學生的網頁是舊版，題目會不一樣："+o.join("、")+"。請他們重新整理網頁，再用房間代碼加入。":"",E=$("tOld");if(E.textContent!==t){E.textContent=t;E.style.display=t?"block":"none";}}
  teacherSteals(st);
  if(tch.ev&&tch.ev.n)$("tConn").textContent+="　｜　💰 "+tch.ev.a+" 搶走 "+tch.ev.b+" "+tch.ev.n+" 分";
  if(q)for(const s of st){const a=s.presence.qa;if(a&&+a.id===q.id){const r=tch.rt[s.peer];if(!r||r[0]!==q.id||r[1]!==+a.n)tch.rt[s.peer]=[q.id,+a.n||0,performance.now()];}}
@@ -2557,7 +2568,7 @@ function updateMatch(dt){
  const {now,r,t,phase}=mpNow(),playing=phase==="play";
  if(mp.joined&&mp.r!==r){mp.r=r;mp.g=[];mpPush({r,g:[]});}
  if(mp.seenR!==r){mp.seenR=r;mp.seen.clear();}
- {const tq=!mp.solo&&mp.joined?mp.peers.find(q=>!q.sameTab&&q.presence&&q.presence.role==="t"):null;mp.teacher=tq?tq.presence:null;}
+ {const tq=!mp.solo&&mp.joined?mp.peers.find(q=>!q.sameTab&&q.presence&&q.presence.role==="t"):null;mp.teacher=tq?tq.presence:null;if(tq&&+tq.presence.v>VER&&mp.vOld!==tq.presence.v){mp.vOld=tq.presence.v;if(!verReload(+mp.vOld))say("⚠️ 你的網頁是舊版，請重新整理後再加入房間",6000);}}
  mp.list=mpPlayers(r);mp.active=mp.list.slice(0,mp.teacher?40:MP.MAXP);
  mp.own=mpOwners(mp.active,r);mp.scores=mpScores(mp.active,mp.own,r);
  {const h=mp.active[0];let m=h?(h.me?mp.md:h.md):"gift";if(m==="gun"||(m==="quiz"&&!mp.solo))m="gift";if(m!==mp.mode){mp.mode=m;if(started&&mp.joined&&!mp.home)say(m==="gun"?"🔫 房主選了槍戰模式":"🎁 房主選了禮物模式",2000);}}
@@ -3092,10 +3103,11 @@ $("mpName").value=mp.name;
  mp.room.onPeers(ch=>{mp.lobby=ch.peers;const mine=ch.peers.find(p=>p.sameTab);if(mine)mp.myPeer=mine.peer;
   if(mp.joined){mp.peers=mpRoomPeers();for(const q of mp.peers)if(!q.sameTab)mpAdoptRestart(q.presence.rs);}},()=>{mp.lobby=[];mp.room=null;mp.R=null;});
  mp.room.onConnection&&mp.room.onConnection(c=>{mp.conn=c;});
- if(tch.on)teacherPush();else if(mp.joined)mpEnterRoom();
+ if(tch.on)teacherPush();else if(mp.joined)mpEnterRoom();else verRejoin();
  mpStatus();
 })();
 setInterval(()=>{if((!started||mp.home)&&!tch.on)mpStatus();},1500);
+verCheck();document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck();});
 $("resume").addEventListener("click",resume);
 $("respawn").addEventListener("click",()=>{respawn();resume();});
 $("bMenu").addEventListener("click",()=>pause(true));
