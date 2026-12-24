@@ -180,6 +180,7 @@ body.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 #qzChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:34px;margin:6px 0 4px;padding:4px;border:2px dashed rgba(255,255,255,.3);border-radius:12px}
 #qzChips button{font:inherit;font-size:17px;font-weight:900;color:#1d2b3a;background:#ffe27a;border:0;border-radius:10px;padding:4px 12px;cursor:pointer}
 #qzChips .ph{font-size:13px;color:#a9c3d4;align-self:center}
+#qzChips .slot{width:26px;height:32px;box-sizing:border-box;border-bottom:3px solid rgba(255,255,255,.55);border-radius:4px;background:rgba(255,255,255,.08)}#qzChips .gap{width:12px}
 #qzChips button.sel{background:#5cff9a;outline:3px solid #fff;transform:translateY(-2px)}
 #qzMove{display:none;gap:6px;justify-content:center;flex-wrap:wrap}
 #qzMove button{font:inherit;font-size:14px;font-weight:900;color:#1d2b3a;background:#bfe3ff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -388,7 +389,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
     <div class="tRow"><button class="btn" id="xGo">▶ 開始競賽</button></div>
     <p class="xNote">學生會看到像「7 × 8 = ？」的題目，答案氣球散落在整張地圖並持續補充，學生要跑圖找到正確答案、碰到它，答對加 1 分並換下一題。最先達到獲勝分數的是第 1 名，之後依達標順序排名；取滿名次後自動結束，沒達標的學生依分數往下排。<br>團體賽：學生加入時自動平均分隊，全隊答對的題數加起來就是隊伍分數，最先達到獲勝分數的隊伍是第 1 名。</p></section>
    <section class="panel tBox" id="tEng"><h3>① 出題</h3>
-    <div class="tRow"><select id="tBook"></select><select id="tType"><option value="w">單字題（給中文找英文單字）</option><option value="s">句子題（給中文句子組英文句子）</option><option value="m">單字＋句子混合</option></select><button class="btn" id="tRand">🎲 隨機出一題</button></div>
+    <div class="tRow"><select id="tBook"></select><select id="tType"><option value="w">單字題（給中文，收集字母拼出單字）</option><option value="s">句子題（給中文句子組英文句子）</option><option value="m">單字＋句子混合</option></select><button class="btn" id="tRand">🎲 隨機出一題</button></div>
     <div id="tAutoBox"><label><input type="checkbox" id="tAutoQ"> 🤖 電腦隨機出題：每位學生各自拿到隨機題目，系統自動批改</label>
      <div class="tRow"><span>目標分數（最先到的人第一名）</span><select id="tGoal"><option value="30">30 分</option><option value="50" selected>50 分</option><option value="80">80 分</option><option value="100">100 分</option></select><button class="btn" id="tAutoGo">▶ 開始</button></div>
      <div id="tAutoNote"></div></div>
@@ -1660,11 +1661,14 @@ QBANK.forEach(b=>{b.g=b.g||"依主題整理（通用）";});
 QBANK.push(...[{"id":"h1","g":"翰林 Here We Go","n":"翰林 Here We Go 第1冊（Unit 2、3、4）","w":[["blue","藍色的"],["green","綠色的"],["red","紅色的"],["yellow","黃色的"],["black","黑色的"],["white","白色的"],["color","顏色"],["book","書"],["pen","原子筆"],["pencil","鉛筆"],["eraser","橡皮擦"],["ruler","尺"],["marker","彩色筆"],["this","這個"],["that","那個"],["it","它；牠"]],"s":[["請排隊。","line up please"],["你叫什麼名字？","what's your name"],["我的名字是 Rocky。","my name is rocky"],["我是 Abu。","i'm abu"],["你幾歲？","how old are you"],["我九歲。","i'm nine years old"],["我八歲。","i'm eight"],["謝謝你。","thank you"],["不客氣。","you're welcome"],["我很好。","i'm fine"],["你好嗎？","how are you"],["早安。","good morning"],["午安。","good afternoon"],["它是什麼顏色？","what color is it"],["它是藍色的。","it's blue"],["做得好！","good job"],["那是什麼？","what's that"],["它是一本書。","it's a book"],["這是什麼？","what's this"],["它是一塊橡皮擦。","it's an eraser"]]},{"id":"h2","g":"翰林 Here We Go","n":"翰林 Here We Go 第2冊（Unit 2、3、4）","w":[["dance","跳舞"],["draw","畫畫"],["jump","跳"],["read","閱讀"],["sing","唱歌"],["swim","游泳"],["write","寫字"],["can","能；會"],["do","做"],["student","學生"],["teacher","教師"],["doctor","醫生"],["nurse","護理師"],["cook","廚師"],["driver","司機"]],"s":[["我們走吧！","let's go"],["你會做什麼？","what can you do"],["我會跳舞。","i can dance"],["你會游泳嗎？","can you swim"],["是的，我會。","yes i can"],["不，我不會。","no i can't"],["再見。","see you"],["你是醫生嗎？","are you a doctor"],["是的，我是。","yes i am"],["不，我不是。","no i'm not"],["他是學生嗎？","is he a student"],["是，他是。","yes he is"],["不，他不是。","no he's not"],["她是老師嗎？","is she a teacher"],["是，她是。","yes she is"],["不，她不是。","no she's not"],["他是我的爺爺（外公）。","he's my grandfather"],["她是我奶奶(外婆)‧","she's my grandmother"],["他是我的爸爸。","he's my father"],["她是我媽媽","she's my mother"],["他是我的哥哥（弟弟）。","he's my brother"],["她是我的姐姐（妹妹）。","she's my sister"],["他是高的。","he's tall"],["她是矮的。","she's short"],["他是誰?","who's he"],["她是誰?","who's she"],["我不知道。","i don't know"],["很高興認識你。","nice to meet you"],["我也很高興認識你。","nice to meet you too"],["我很高","i'm tall"]]},{"id":"h3","g":"翰林 Here We Go","n":"翰林 Here We Go 第3冊（Unit 1、2、3、4）","w":[["apples","蘋果（複數）"],["bananas","香蕉（複數）"],["oranges","柳橙（複數）"],["watermelons","西瓜（複數）"],["hamburgers","漢堡（複數）"],["hot dogs","熱狗（複數）"],["sandwiches","三明治（複數）"],["like","喜歡"],["these","這些"],["those","那些"],["juice","果汁"],["milk","牛奶"],["tea","茶"],["water","水"],["cake","蛋糕"],["ice cream","冰淇淋"],["pizza","披薩"],["rice","米飯"],["want","想要"],["some","一些"],["angry","生氣的"],["happy","快樂的"],["sad","傷心的"],["tired","很累的"],["full","飽的"],["hungry","肚子餓的"],["thirsty","口渴的"],["sunny","晴朗的"],["rainy","下雨的"],["cloudy","陰天的，多雲的"],["windy","刮風的"],["hot","很熱的"],["warm","溫暖的"],["cool","涼爽的"],["cold","寒冷的"],["weather","天氣"]],"s":[["給你。","here you are"],["那你呢？","how about you"],["這些是什麼？","what are these"],["它們是柳橙。","they're oranges"],["那些是什麼？","what are those"],["它們是熱狗","they're hot dogs"],["你喜歡蘋果嗎？","do you like apples"],["是的，我喜歡。","yes i do"],["不，我不喜歡。","no i don't"],["我喜歡香蕉。","i like bananas"],["哪一個？","which one"],["這個。 / 那個。","this one that one"],["我也是。","me too"],["你想要一些果汁嗎？","do you want some juice"],["我想要一些牛奶。","i want some milk"],["你們想要一些披薩嗎？","do you want some pizza"],["是的，我們想要。","yes we do"],["不，我們不想要。","no we don't"],["我們想要一些蛋糕。","we want some cake"],["小心！","watch out"],["你還好嗎？","are you ok"],["你肚子餓了嗎？","are you hungry"],["是的，我餓了。","yes i am"],["不，我不餓。","no i'm not"],["他很累嗎？","is he tired"],["是的，他很累。","yes he is"],["她很傷心嗎？","is she sad"],["不，她不傷心。","no she isn't"],["我有個主意。","i have an idea"],["我們去玩吧！","let's have fun"],["天氣如何呢？","how's the weather"],["天氣晴朗。","it's sunny"],["天氣炎熱。","it's hot"]]},{"id":"h4","g":"翰林 Here We Go","n":"翰林 Here We Go 第4冊（Unit 1、3）","w":[["twenty","二十"],["thirty","三十"],["forty","四十"],["fifty","五十"],["twenty five","二十五"],["thirty five","三十五"],["forty five","四十五"],["fifty five","五十五"],["time","時間"],["bathroom","浴室"],["bedroom","臥室"],["dining room","飯廳"],["living room","客廳"],["kitchen","廚房"],["yard","院子"]],"s":[["快一點！","hurry up"],["對不起，我遲到了。","sorry i'm late"],["現在幾點了？","what time is it"],["現在是四點鐘。","it's four o'clock"],["現在是七點半。","it's seven thirty"]]},{"id":"h5","g":"翰林 Here We Go","n":"翰林 Here We Go 第5冊（Unit 1、2、3、4）","w":[["art","藝術"],["chinese","中文"],["english","英語"],["math","數學"],["music","音樂"],["pe","體育"],["science","自然"],["social studies","社會"],["have","有"],["class","課"],["bank","銀行"],["bookstore","書店"],["hospital","醫院"],["library","圖書館"],["museum","博物館"],["park","公園"],["post office","郵局"],["supermarket","超級市場"],["road","路"],["street","街"],["sunday","星期日"],["monday","星期一"],["tuesday","星期二"],["wednesday","星期三"],["thursday","星期四"],["friday","星期五"],["saturday","星期六"],["today","今天"],["elephant","大象"],["horse","馬"],["lion","獅子"],["monkey","猴子"],["tiger","老虎"],["turtle","烏龜"],["zebra","斑馬"],["koala","無尾熊"]],"s":[["跟我來。","follow me"],["你星期一有數學課嗎？","do you have math class on monday"],["是的，我有。","yes i do"],["不，我沒有。","no i don't"],["他星期四有英語課嗎？","does he have english class on thursday"],["是的，他有。","yes he does"],["不，他沒有。","no he doesn't"],["她星期三有藝術課嗎？","does she have art class on wednesday"],["是的，她有。","yes she does"],["不，她沒有。","no she doesn't"],["好主意！","good idea"],["祝你玩得開心。","have a good time"],["今天星期幾？","what day is today"],["今天星期幾？","what day is it"],["今天星期五。","it's friday"],["今天是星期一嗎？","is it monday today"],["是的。","yes it is"],["不，不是。今天是星期二。","no it isn't it's tuesday"],["多少......？","how many"],["保重！","take care"],["冷靜點。","calm down"],["有幾隻獅子？","how many lions are there"],["有一隻獅子。","there's one lion"],["有九隻獅子。","there are nine lions"],["她喜歡馬嗎？","does she like horses"],["不，她不喜歡。她喜歡斑馬。","no she doesn't she likes zebras"]]},{"id":"h6","g":"翰林 Here We Go","n":"翰林 Here We Go 第6冊（Unit 1、2、3、4）","w":[["backpack","背包"],["cap","棒球帽"],["lunchbox","午餐盒"],["umbrella","雨傘"],["water bottle","水壺"],["workbook","作業本"],["glasses","眼鏡"],["shoes","鞋（複數）"],["whose","誰的"],["breakfast","早餐"],["lunch","午餐"],["dinner","晚餐"],["bread","麵包"],["chicken","雞；雞肉"],["salad","沙拉"],["soup","湯"],["noodles","麵條（複數）"],["would like","想要"],["please","請"],["eyes","眼睛（複數）"],["ears","耳朵（複數）"],["nose","鼻子"],["mouth","嘴"],["hands","手（複數）"],["arms","手臂（複數）"],["legs","腿（複數）"],["foot","腳"],["feet","腳（複數）"],["wrong","不對的，錯誤的"],["hurt","疼痛"],["cold","感冒"],["fever","發燒"],["runny nose","流鼻涕"],["sore throat","喉嚨痛"],["headache","頭痛"],["toothache","牙痛"],["stomachache","胃痛"],["have","有"],["has","有（第三人稱單數用）"]],"s":[["怎麼了？","what's the matter"],["這是誰的背包？","whose backpack is this"],["那是誰的背包？","whose backpack is that"],["它是我的背包。","it's my backpack"],["這是誰的眼鏡？","whose glasses are these"],["那是誰的眼鏡？","whose glasses are those"],["它們是 Chuck 的眼鏡。","they're chuck's glasses"],["我知道了。","i see"],["太糟了！","too bad"],["你午餐想要吃什麼？","what would you like for lunch"],["我想要沙拉。","i'd like some salad"],["你午餐想吃麵包嗎？","would you like some bread for lunch"],["好，麻煩了。","yes please"],["不，謝謝你。我想要湯。","no thank you i'd like some soup"],["你能幫我一個忙嗎？","can you give me a hand"],["小心一點！","be careful"],["怎麼了？","what's wrong"],["我的腳很痛。","my foot hurts"],["我的眼睛很痛。","my eyes hurt"],["他的腳很痛。","his foot hurts"],["她的耳朵很痛。","her ears hurt"],["我能幫您的忙嗎？","may i help you"],["不客氣。","you're welcome"],["你發燒了嗎？","do you have a fever"],["是的。","yes i do"],["不，我沒有。我流鼻涕。","no i don't i have a runny nose"],["他頭痛嗎？","does he have a headache"],["是的。","yes he does"],["不，他沒有。他胃痛。","no he doesn't he has a stomachache"],["她頭痛嗎？","does she have a headache"],["是的。","yes she does"],["不，她沒有。她胃痛。","no she doesn't she has a stomachache"]]},{"id":"h7","g":"翰林 Here We Go","n":"翰林 Here We Go 第7冊（Unit 1、2、3、4）","w":[["by bike","騎腳踏車"],["by bus","搭公車"],["by car","搭（汽）車；開車"],["by metro mrt","搭捷運"],["by scooter","搭機車；騎機車"],["by taxi","搭計程車"],["by train","搭火車"],["on foot","走路"],["school","學校"],["get up","起床"],["go to school","上學"],["have lunch","吃午餐"],["go home","回家"],["do my homework","做我的功課"],["take a shower","淋浴"],["go to bed","上床睡覺"],["go jogging","慢跑"],["listen to music","聽音樂"],["play baseball","打棒球"],["play basketball","打籃球"],["ride a bike","騎腳踏車"],["study english","研讀英語"],["surf the internet","上網"],["watch tv","看電視"],["free time","休閒時間"],["australia","澳大利亞"],["india","印度"],["japan","日本"],["singapore","新加坡"],["spain","西班牙"],["taiwan","臺灣"],["the uk","英國"],["the usa","美國"],["from","來自"]],"s":[["你如何上學？","how do you go to school"],["我騎腳踏車上學。","i go to school by bike"],["他搭公車上學嗎？","does he go to school by bus"],["是的，他是。","yes he does"],["不，他不是。他走路上學。","no he doesn't he goes to school on foot"],["你幾點起床？","what time do you get up"],["我六點半起床。","i get up at six thirty"],["他幾點做他的功課？","what time does he do his homework"],["他五點做他的功課。","he does his homework at five"],["你休閒時間做什麼？","what do you do in your free time"],["我休閒時間去慢跑。","i go jogging in my free time"],["她休閒時間做什麼？","what does she do in her free time"],["她休閒時間看電視。","she watches tv in her free time"],["你來自哪裡？","where are you from"],["我來自臺灣。","i'm from taiwan"],["她來自印度嗎？","is she from india"],["是的，她是。","yes she is"],["不，她不是。她來自英國。","no she isn't she's from the uk"]]},{"id":"h8","g":"翰林 Here We Go","n":"翰林 Here We Go 第8冊（Unit 1、2、4）","w":[["at home","在家"],["at school","在學校"],["at the mall","在購物中心"],["at the movie theater","在電影院"],["at the restaurant","在餐廳"],["at the zoo","在動物園"],["cleaned my room","打掃我的房間（過去式）"],["listened to music","聽音樂（過去式）"],["played basketball","打籃球（過去式）"],["walked the dog","遛狗（過去式）"],["watched videos","看影片（過去式）"],["visited a friend","拜訪朋友（過去式）"],["spring","春天"],["summer","夏天"],["fall","秋天"],["winter","冬天"],["dry","乾燥的"],["wet","潮濕的"],["foggy","有霧的"],["snowy","下雪的"]],"s":[["你昨天在哪裡?","where were you yesterday"],["我昨天在購物中心。","i was at the mall yesterday"],["你昨天在學校嗎?","were you at school yesterday"],["是的，我在。","yes i was"],["不，我不在。我在家。","no i wasn't i was at home"],["你昨晚做了什麼事？","what did you do last night"],["我昨晚拜訪朋友。","i visited a friend last night"],["你昨晚有打籃球嗎?","did you play basketball last night"],["是的，我有。","yes i did"],["不，我沒有。","no i didn't"],["我昨晚去遛狗。","i walked the dog last night"],["你特別喜歡哪個季節?","what's your favorite season"],["我特別喜歡秋天。","my favorite season is fall"],["秋天涼爽又乾燥。","it's cool and dry in fall"]]},{"id":"h9","g":"翰林 Here We Go","n":"翰林 Here We Go 第9冊（Unit 1、2、3、4）","w":[["drew a picture","畫圖（過去式）"],["had a picnic","野餐（過去式）"],["ran","跑（過去式）"],["sang songs","唱歌（過去式）"],["swam","游泳（過去式）"],["took a walk","散步（過去式）"],["wrote a letter","寫信（過去式）"],["got a haircut","剪頭髮（過去式）"],["a bag of","一袋；一包"],["a box of","一盒；一箱"],["a piece of","一塊；一片"],["a bowl of","一碗"],["a plate of","一盤"],["a cup of","一杯"],["a glass of","一杯（玻璃杯裝）"],["a bottle of","一瓶"],["department store","百貨公司"],["night market","夜市"],["amusement park","遊樂園"],["riverside park","河濱公園"],["ate snacks","吃點心（過去式）"],["drank juice","喝果汁（過去式）"],["flew a kite","放風箏（過去式）"],["rode a bike","騎腳踏車（過去式）"],["saw a movie","看電影（過去式）"],["went shopping","去購物（過去式）"],["january","一月"],["february","二月"],["march","三月"],["april","四月"],["may","五月"],["june","六月"],["july","七月"],["august","八月"],["september","九月"],["october","十月"],["november","十一月"],["december","十二月"]],"s":[["Gary 昨天做了什麼？","what did gary do yesterday"],["他昨天游泳。","he swam yesterday"],["Gina 昨天有野餐嗎？","did gina have a picnic yesterday"],["是的，她有。","yes she did"],["不，她沒有。她昨天畫圖。","no she didn't she drew a picture yesterday"],["你想要吃什麼？","what would you like to eat"],["我想要一塊蛋糕。","i'd like a piece of cake"],["你們想要喝什麼？","what would you like to drink"],["我們想要兩杯果汁。","we'd like two glasses of juice"],["你上週末去了哪裡？","where did you go last weekend"],["我上週末去了夜市。","i went to the night market last weekend"],["你做了什麼事情？","what did you do"],["我吃了點心。","i ate snacks"],["今天幾月幾日？","what's the date today"],["今天是十二月一日。","it's december 1st"],["你的生日在何時？","when is your birthday"],["在四月十日。","it's on april 10th"]]},{"id":"h10","g":"翰林 Here We Go","n":"翰林 Here We Go 第10冊（Unit 1、2、3、4）","w":[["buy souvenirs","買紀念品"],["go camping","露營"],["send a postcard","寄明信片"],["take pictures","拍照"],["enjoy the hot spring","泡溫泉"],["will","將會"],["across from","在⋯⋯對面"],["behind","在⋯⋯後面"],["in front of","在⋯⋯前面"],["bakery","麵包店"],["bus stop","公車站"],["clinic","診所"],["police station","警察局"],["tea shop","飲料店"],["barbecue","烤肉"],["tea egg","茶葉蛋"],["grilled corn","烤玉米"],["mochi","麻糬"],["bitter","苦的"],["salty","鹹的"],["sour","酸的"],["spicy","辣的"],["sweet","甜的"],["give flowers","送花"],["have a party","舉行派對"],["sign yearbooks","簽畢業紀念冊"],["clean the classroom","打掃教室"],["sing the graduation song","唱畢業歌"]],"s":[["我們將會在宜蘭做什麼？","what will we do in yilan"],["我們將會去露營和泡溫泉。","we will go camping and enjoy the hot spring"],["球在哪裡？","where is the ball"],["它在電視的後面。","it's behind the tv"],["麵包店在飲料店的對面嗎？","is the bakery across from the tea shop"],["不，它不是。它在診所的後面。","no it's not it's behind the clinic"],["你畢業典禮這天做什麼？","what do you do on graduation day"],["我們唱畢業歌。","we sing the graduation song"]]},{"id":"k3","g":"康軒 Follow Me","n":"康軒 Follow Me 第3冊（Unit 1、4）","w":[],"s":[["你會跳舞嗎?","can you dance"],["你會騎腳踏車嗎?","can you ride a bike"],["你會畫畫嗎？","can you draw"],["你會唱歌嗎？","can you sing"],["你會游泳嗎？","can you swim"],["是的，我會。","yes i can"],["不，我不會。","no i can't"],["輪到我了。","it's my turn"],["快一點!","hurry up"],["爸在哪裡?","where's dad"],["他在廚房裡。","he's in the kitchen"],["媽在哪裡？","where's mom"],["她在客廳裡。","she's in the living room"],["Toby在哪裡？","where's toby"],["他在臥室裡。","he's in the bedroom"],["她在飯廳裡。","she's in the dining room"],["Sandy在浴室裡。","sandy is in the bathroom"],["怎麼了?","what's wrong"],["我找不到我媽媽。","i can't find my mom"],["讓我秀給你看。","let me show you"],["猜猜看!","take a guess"]]},{"id":"k4","g":"康軒 Follow Me","n":"康軒 Follow Me 第4冊（Unit 2、3）","w":[["a hamburger","一個漢堡"],["a hot dog","一份熱狗"],["an apple pie","一個蘋果派"],["a sandwich","一個三明治"],["ice cream","冰淇淋"],["soup","湯"],["cooking","正在烹飪"],["painting","正在繪畫"],["sleeping","正在睡覺"],["studying","正在讀書"],["writing","正在寫字"],["jogging","正在慢跑"],["doing","正在做"],["watch me","看我的"]],"s":[]},{"id":"k5","g":"康軒 Follow Me","n":"康軒 Follow Me 第5冊（Unit 3）","w":[],"s":[["你還好嗎？","are you ok"],["我還好。","i'm fine"],["小心！","watch out"],["他是誰？","who is he"],["他是克勞德•莫內。","he is claude monet"],["哇！莫內！","wow monet"],["今天是星期一嗎？","is today monday"],["不是的。","no it isn't"],["今天星期幾？","what day is today"],["今天是星期三。","it's wednesday"]]},{"id":"k6","g":"康軒 Follow Me","n":"康軒 Follow Me 第6冊（Unit 2、3、4）","w":[["train","火車"],["scooter","機車"],["car","汽車"],["bus","公車"],["bike","腳踏車"],["mrt","捷運"],["get","到達"],["boat","小船"],["on foot","走路"],["by","搭乘；藉由"],["taxi","計程車"],["play sports","做戶外運動"],["potato chips","洋芋片（複數）"],["after work","下班後"],["walk the dog","遛狗"],["watch tv","看電視"],["listen to music","聽音樂"],["do my homework","做功課"],["after school","放學後"],["read books","看書"],["later","之後"],["surf the internet","上網"],["chinese","國語；中文"],["social studies","社會"],["science","自然科學"],["pe","體育"],["music","音樂"],["math","數學"],["art","藝術；美術"],["favorite","最喜歡的"],["something","某些事情"],["english","英語；英文"],["her","她的"],["his","他的"],["scientist","科學家"],["subject","科目"],["know","知道"],["idea","點子；想法"],["hard","困難的"]],"s":[["我們到了。","here we are"]]},{"id":"k7","g":"康軒 Follow Me","n":"康軒 Follow Me 第7冊（Unit 1、2、3、4）","w":[["the uk","英國"],["japan","日本"],["the usa","美國"],["taiwan","臺灣"],["italy","義大利"],["greece","希臘"],["egypt","埃及"],["canada","加拿大"],["watch","手錶"],["glasses","眼鏡"],["cellphone","手機"],["water bottle","水壺"],["gloves","手套"],["umbrella","雨傘"],["key","鑰匙"],["whose","誰的"],["from","從......來"],["market","市場"],["over there","在那裡"],["past","過去"],["take a rest","休息"],["sunglasses","太陽眼鏡"],["may","可以"],["those","那些"],["shoes","鞋子（shoe 的複數）"],["get up","起床"],["go to bed","上床睡覺"],["go to school","去學校"],["go home","回家"],["have breakfast","吃早餐"],["have lunch","吃午餐"],["have dinner","吃晚餐"],["so","非常"],["move on","前進"],["sound","聲音"],["artist","藝術家"],["still","還"],["glad","高興的"],["broken","壞掉的"],["weekend","周末"],["noodles","麵（常用複數）"],["pizza","披薩"],["share","分享"],["fried chicken","炸雞"],["dumplings","水餃（常用複數）"],["steak","牛排"],["french fries","薯條（常用複數）"],["first","首先；第一"],["our","我們的"],["brush","刷子"],["pass","傳；通過"],["rice","米、飯"],["need","需要"]],"s":[["你來自哪裡","where are you from"],["我完全不懂","it's all greek to me"],["他們從哪國來?","where are they from"],["她從哪國來?","where is she from"],["她從英國來的嗎?","is she from the uk"],["她們從日本來的嗎?","are they from japan"],["這些是誰的鞋？","whose shoes are these"],["那當然。","that's for sure"],["來吧！","come on"]]},{"id":"k8","g":"康軒 Follow Me","n":"康軒 Follow Me 第8冊（Unit 1、2、3、4）","w":[["these","這些"],["those","那些"],["camp","營隊"],["next","下次"],["sold out","售完"],["winner","贏家"],["winning","快要贏了"],["cheer for","打氣"],["just","只是"],["go camping","去露營"],["go fishing","去釣魚"],["go surfing","去衝浪"],["go biking","去騎腳踏車"],["go hiking","去健行"],["go shopping","去購物"],["go swimming","去游泳"],["free time","休閒時間"],["team","隊伍；團隊"],["cold","感冒"],["tooth","牙齒"],["fever","發燒"],["toothache","牙痛"],["runny nose","流鼻水"],["sore throat","喉嚨痛"],["stomachache","胃痛"],["headache","頭痛"],["bookstore","書店"],["bus stop","公車站"],["coffee shop","咖啡廳"],["movie theater","電影院"],["night market","夜市"],["restaurant","餐廳"],["train station","火車站"],["bank","銀行"],["hospital","醫院"],["library","圖書館"],["police station","警局"],["post office","郵局"],["nearby","附近的"],["chicken pie","雞肉派"],["closed","關閉的"],["shirt","襯衫"],["kid","小孩"],["shopping","正在購物"],["pants","長褲"],["dollar","元"],["socks","襪子"],["sweater","毛衣"],["vest","背心"],["shorts","短褲"],["sneakers","運動鞋"],["how much","多少"],["scarf","圍巾"]],"s":[["這件背心多少錢?","how much is this vest"],["那件毛衣多少錢?","how much is that sweater"],["那些球鞋多少錢?","how much are those sneakers"],["這件長褲多少錢?","how much are these pants"],["它是900元。","it's nine hundred dollars"],["它們是350元。","they're three hundred and fifty dollars"],["它是1480元。","it's one thousand four hundred and eighty dollars"],["它們是760元。","they're seven hundred and sixty dollars"],["在那裡!","over there"],["怎麼了?","what's wrong"],["我頭痛。","i have a headache"],["他感冒了。","he has a cold"],["你頭痛嗎？","do you have a headache"],["是的。","yes i do"],["你牙齒痛嗎？","do you have a toothache"],["不，我喉嚨痛。","no i don't i have a sore throat"],["他發燒嗎？","does he have a fever"],["是的。","yes he does"],["她流鼻水嗎？","does she have a runny nose"],["不，她胃痛。","no she doesn't she has a stomachache"],["他很愛吃甜食。","he has a sweet tooth"]]},{"id":"k9","g":"康軒 Follow Me","n":"康軒 Follow Me 第9冊（Unit 1、2）","w":[["short hair","短髮"],["straight hair","直髮"],["a ponytail","馬尾"],["black eyes","黑的眼睛"],["red eyes","紅的眼睛"],["brown eyes","棕色的眼睛"],["blond hair","金黃的頭髮"],["convenience store","便利商店"],["department store","百貨公司"],["library","圖書館"],["museum","博物館"],["police station","警察局"],["sports center","運動中心"],["across from","在 ...對面"],["between","在...之間"],["next to","在...旁邊"],["movie theater","電影院"],["restaurant","餐廳"],["florist","花店"],["hospital","醫院"],["bookstore","書店"]],"s":[]},{"id":"k10","g":"康軒 Follow Me","n":"康軒 Follow Me 第10冊（Unit 1、4）","w":[["curry","咖哩"],["sushi","壽司"],["stinky tofu","臭豆腐"],["sausage","香腸"],["taco","墨西哥餅"],["germany","德國"],["india","印度"],["japan","日本"],["mexico","墨西哥"],["taiwan","台灣"],["famous","有名的"],["most","最"],["some","一些"],["country","國家"],["food","食物"],["italy","義大利"],["pizza","披薩"],["the uk","英國"],["fish and chips","炸魚薯條"],["the usa","美國"],["hamburger","漢堡"],["actor","男演員"],["actress","女演員"],["chef","廚師；主廚"],["dentist","牙醫"],["engineer","工程師"],["mail carrier","郵差"],["scientist","科學家"],["singer","歌手"],["bus driver","公車司機"],["farmer","農夫"],["housewife","家庭主婦"],["nurse","護士"],["police officer","警員"]],"s":[]}]);
 
 const QWORDS=[...new Set(QBANK.flatMap(b=>b.w.flatMap(x=>qWords(x[0])).concat(b.s.flatMap(x=>qWords(x[1])))))];
-const quiz={autoP:0,qT:0,stlK:0,stealT:20,evK:-1,won:false,autoId:0,autoC:0,autoW:0,autoDone:false,goal:0,sel:-1,balloons:[],on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,boxes:[],pops:[],nextT:0};
+const quiz={autoP:0,qT:0,stlK:0,stealT:20,evK:-1,won:false,autoId:0,autoC:0,autoW:0,autoDone:false,goal:0,sel:-1,balloons:[],on:false,solo:false,q:null,got:[],sub:null,subN:0,res:null,lastGr:"",score:0,tries:0,steal:null,view:false,fullT:0,pops:[],nextT:0};
 function qWords(str){return String(str).toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);}
 function qShow(w){return w==="i"?"I":w;}
 function qSentence(ws){const t=ws.map(qShow).join(" ");return t.charAt(0).toUpperCase()+t.slice(1);}
-function qCheck(q,ws){return !!q&&qWords(q.en).join(" ")===ws.map(w=>w.toLowerCase()).join(" ");}
+function qLetters(en){return String(en).toLowerCase().replace(/[^a-z0-9]/g,"");}
+function qSpell(q){return !!q&&q.t==="w"&&(qWords(q.en).length===1||qLetters(q.en).length<=12);} // collect letters; long phrases such as "go to the movie theater" are collected word by word
+function qPieces(q){return qSpell(q)?[...qLetters(q.en)]:qWords(q.en);}
+function qCheck(q,ws){return !!q&&(q.t==="w"?qLetters(q.en)===qLetters(ws.join("")):qWords(q.en).join(" ")===ws.map(w=>w.toLowerCase()).join(" "));}
 function quizAuto(){return !mp.solo&&!!mp.teacher&&!!mp.teacher.auto&&typeof mp.teacher.auto==="object"&&!!mp.teacher.auto.on;}
 function quizOn(){return started&&!mp.home&&mp.joined&&((mp.solo&&quiz.solo)||(!mp.solo&&!!mp.teacher));}
 let QCUSTOM=(()=>{try{const a=JSON.parse(localStorage.getItem("fbc_qcustom")||"[]");return Array.isArray(a)?a.filter(b=>b&&b.id&&Array.isArray(b.w)&&Array.isArray(b.s)):[];}catch(e){return [];}})();
@@ -1681,60 +1685,57 @@ function qParse(text){ // one item per line: "english, 中文" / "english<TAB>�
   const ws=qWords(en);if(!ws.length||!zh)continue;zh=zh.slice(0,40);
   if(ws.length>1)s.push([zh,ws.join(" ")]);else w.push([ws[0],zh]);}
  return {w:w.slice(0,200),s:s.slice(0,100)};}
-function qMake(book,type){ // one random question from a book: w = word, s = sentence
+function qMake(book,type){let q;for(let k=0;k<8;k++){q=qMake1(book,type);if(!quiz.q||q.en!==quiz.q.en)break;}return q;} // never the same one twice in a row
+function qMake1(book,type){ // one random question from a book: w = word, s = sentence
  const b=qBookOf(book);let t=type==="m"?(Math.random()<.5?"w":"s"):type;if(t==="w"&&!b.w.length)t="s";if(t==="s"&&!b.s.length)t="w";const it=t==="w"?b.w[Math.floor(Math.random()*b.w.length)]:b.s[Math.floor(Math.random()*b.s.length)];
  return t==="w"?{id:Date.now(),t:"w",zh:it[1],en:it[0],b:b.id}:{id:Date.now(),t:"s",zh:it[0],en:it[1],b:b.id};}
 function quizSetQ(q){quiz.q=q;quiz.qT=performance.now();quiz.got=[];quiz.sub=null;quiz.res=null;quiz.tries=0;
  quiz.sel=-1;
- if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);while(quiz.balloons.length)quizDropBalloon(0);}}
+ if(q){say("📝 新題目："+q.zh,2600);Snd.tone(880,.12,"triangle",.15);}
+ quizDeal();}
 function quizNextSolo(){if(!quizAuto()&&mp.solo){const bk=qBookOf($("qzBook").value);quiz.autoPool=QBANK.includes(bk)?null:bk.w.flatMap(x=>qWords(x[0])).concat(bk.s.flatMap(x=>qWords(x[1])));const q=qMake(bk,$("qzType").value);if(!QBANK.includes(bk))q.b="";quizSetQ(q);return;}
  if(quizAuto()){const au=mp.teacher.auto;if(quiz.autoDone)return;const cb=au.bank&&typeof au.bank==="object"&&Array.isArray(au.bank.w)&&Array.isArray(au.bank.s)&&(au.bank.w.length||au.bank.s.length)?
   {id:"",n:"",w:au.bank.w.filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]).slice(0,30),String(x[1]).slice(0,40)]),s:au.bank.s.filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]).slice(0,40),String(x[1]).slice(0,80)])}:null;
   const q=qMake(cb||(QBANK.some(b=>b.id===au.b)?au.b:"3a"),["w","s","m"].includes(au.t)?au.t:"w");if(cb){q.b="";quiz.autoPool=cb.w.flatMap(x=>qWords(x[0])).concat(cb.s.flatMap(x=>qWords(x[1])));}else quiz.autoPool=null;quizSetQ(q);return;}
  const sel=$("qzBook").value,ty=$("qzType").value;quizSetQ(qMake(sel,ty));}
-function quizPickWord(){
- const q=quiz.q;if(q){const need=qWords(q.en).slice();for(const g of quiz.got){const i=need.indexOf(g);if(i>=0)need.splice(i,1);}
-  if(need.length&&Math.random()<.42)return need[Math.floor(Math.random()*need.length)];
-  const b=qBookOf(q.b),pool=quiz.autoPool&&quiz.autoPool.length>3&&!q.b?quiz.autoPool:b&&q.b?b.w.flatMap(x=>qWords(x[0])).concat(b.s.flatMap(x=>qWords(x[1]))):QWORDS;return pool[Math.floor(Math.random()*pool.length)];}
- return QWORDS[Math.floor(Math.random()*QWORDS.length)];}
-const BOXC=[0xe23b3b,0x2f7fd8,0x2bc27f,0xf2b822,0xb45cff,0xff7a3c];
-function makeBox(cc){const g=new T.Group(),c=cc||BOXC[Math.floor(Math.random()*BOXC.length)],rib=stdMat(0xffe27a,.35,.4);
- part(g,new T.BoxGeometry(1,1,1),stdMat(c,.5,.1),0,.5,0);part(g,new T.BoxGeometry(1.08,.22,1.08),stdMat(c,.45,.1),0,1.02,0);
- part(g,new T.BoxGeometry(.18,1.15,1.1),rib,0,.55,0);part(g,new T.BoxGeometry(1.1,1.15,.18),rib,0,.55,0);
- const bow=new T.Mesh(new T.TorusGeometry(.17,.06,6,12),rib);bow.position.set(-.16,1.22,0);bow.rotation.y=Math.PI/2;g.add(bow);const bow2=bow.clone();bow2.position.x=.16;g.add(bow2);
- scene.add(g);return g;}
-function quizSpawn(me,steal){for(let k=0;k<20;k++){const a=Math.random()*6.283,d=(steal?18:14)+Math.random()*(steal?30:56),x=me.x+Math.cos(a)*d,z=me.z+Math.sin(a)*d;
- if(quiz.boxes.some(b=>Math.hypot(b.x-x,b.z-z)<12))continue;
- if(!blocked(x,z,.9)&&groundAt(x,z,.6)<.6){const m=makeBox(steal?0xffc400:0);if(steal){m.scale.setScalar(1.35);const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,fog:false}));sp.scale.set(5,1.25,1);sp.position.y=2.4;sp.renderOrder=12;labelTexture("💰 搶分箱","#ffc400",sp);m.add(sp);say("💰 附近出現搶分箱！撞到可以搶別人最多 5 分",2800);}
-  m.position.set(x,0,z);m.rotation.y=Math.random()*6;quiz.boxes.push({x,z,m,steal:!!steal});return;}}}
-function quizClearBoxes(){while(quiz.balloons.length)quizDropBalloon(0);for(const b of quiz.boxes){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});}quiz.boxes=[];
- for(const p of quiz.pops){scene.remove(p.s);}quiz.pops=[];}
+// Balloons with letters or words lie all over the map; an eaten one comes back later and new ones appear as you run.
+const EM={CELL:22,R:88,BACK:10};
+const ABC="eeeaaaiioourrttnnsslldcmhpgbyfkwvxzjq";
+function quizNeed(){const need=quiz.q?qPieces(quiz.q):[];for(const g of quiz.got){const i=need.indexOf(g);if(i>=0)need.splice(i,1);}return need;}
+function quizPick(){
+ const q=quiz.q,need=quizNeed();if(need.length&&Math.random()<.35)return need[Math.floor(Math.random()*need.length)];
+ if(qSpell(q))return ABC[Math.floor(Math.random()*ABC.length)];
+ const b=qBookOf(q.b),pool=quiz.autoPool&&quiz.autoPool.length>3&&!q.b?quiz.autoPool:b&&q.b?b.w.flatMap(x=>qWords(x[0])).concat(b.s.flatMap(x=>qWords(x[1]))):QWORDS;return pool[Math.floor(Math.random()*pool.length)];}
+function quizDeal(){if(xr.id)return;if(!quiz.q){xClear();return;} // new question: the balloons stay where they are and get new letters or words
+ for(const b of quiz.balloons)xSet(b,quizPick());for(const c of xr.cells.values())c.t=0;xr.scan=0;
+ if(xr.mats.size>90){const used=new Set(quiz.balloons.map(b=>b.g.material));for(const [k,m] of xr.mats)if(!used.has(m)){m.map.dispose();m.dispose();xr.mats.delete(k);}}}
+function quizField(me){xField(me,EM,quizPick);
+ const left=quizNeed(),d=b=>Math.hypot(b.x-me.x,b.z-me.z);
+ for(const w of new Set(left)){let have=quiz.balloons.filter(b=>b.w===w).length;const want=Math.max(2,left.filter(x=>x===w).length); // everything still missing is always in reach
+  if(have<want){const far=xFar(me,b=>!left.includes(b.w)&&d(b)>20);while(have<want&&far.length){xSet(far.pop(),w);have++;}}}}
+function quizSpawn(me){for(let k=0;k<20;k++){const a=Math.random()*6.283,d=18+Math.random()*30,x=me.x+Math.cos(a)*d,z=me.z+Math.sin(a)*d;
+ if(quiz.balloons.some(b=>Math.hypot(b.x-x,b.z-z)<4))continue;
+ if(!blocked(x,z,.9)&&groundAt(x,z,.6)<.6){const g=new T.Sprite(xMat("💰"));g.position.set(x,1.8,z);scene.add(g);quiz.steal={x,z,g};say("💰 附近出現金色搶分氣球！碰到可以搶別人最多 5 分",2800);return;}}}
+function viewShift(){const w=innerWidth,h=innerHeight;if(quiz.view)camera.setViewOffset(w,h,0,-Math.round(h*.13),w,h);else camera.clearViewOffset();} // the question bar is tall: draw the street a little lower so that far balloons stay visible
+function quizDropSteal(){if(quiz.steal){scene.remove(quiz.steal.g);quiz.steal=null;}}
+function quizClear(){xClear();quizDropSteal();for(const p of quiz.pops)scene.remove(p.s);quiz.pops=[];}
 function quizPop(x,z,w,col){const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,fog:false}));sp.scale.set(6,1.5,1);sp.renderOrder=12;
  labelTexture(qShow(w),col,sp);sp.position.set(x,1.6,z);scene.add(sp);quiz.pops.push({s:sp,t:0});}
-const BALC=["#ff5a6a","#4aa8ff","#3ddc84","#ffb020","#b45cff","#ff7ac6"];
-function quizBalloon(x,z,w){
- if(quiz.balloons.length>=12)quizDropBalloon(0);
- const col=BALC[Math.floor(Math.random()*BALC.length)],g=new T.Group();
- const ball=new T.Mesh(new T.SphereGeometry(.55,16,12),new T.MeshStandardMaterial({color:new T.Color(col),roughness:.3,metalness:.1}));ball.scale.y=1.15;g.add(ball);
- const knot=new T.Mesh(new T.ConeGeometry(.1,.16,8),ball.material);knot.position.y=-.66;knot.rotation.x=Math.PI;g.add(knot);
- const str=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-.72,0),new T.Vector3(.08,-1.4,0),new T.Vector3(0,-2.0,0)]),new T.LineBasicMaterial({color:C(0xffffff)}));g.add(str);
- const sp=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,fog:false}));sp.scale.set(5.4,1.35,1);sp.position.y=0;sp.renderOrder=12;labelTexture(qShow(w),col,sp);g.add(sp);
- g.position.set(x,1.5,z);scene.add(g);quiz.balloons.push({x,z,w,g,sp,t:0,armed:false});}
-function quizDropBalloon(i){const bl=quiz.balloons[i];scene.remove(bl.g);bl.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});if(bl.sp.material.map)bl.sp.material.map.dispose();quiz.balloons.splice(i,1);}
 function quizTakeBalloon(i){const bl=quiz.balloons[i];
  if(!quiz.q||(quiz.res&&quiz.res.ok)){if(!quiz.q)say("老師還沒出題喔",1400);return;}
- if(quiz.got.length>=14){say("答案格滿了，先刪掉一些",1600);return;}
- quiz.got.push(bl.w);quiz.res=null;quiz.sel=-1;Snd.collect();quizPop(bl.x,bl.z,bl.w,"#5cff9a");quizDropBalloon(i);}
+ if(quiz.got.length>=(qSpell(quiz.q)?qPieces(quiz.q).length:14)){if(performance.now()-quiz.fullT>2500){quiz.fullT=performance.now();say("答案格滿了，按「送出答案」，或先刪掉不要的",1800);}return;}
+ quiz.got.push(bl.w);quiz.res=null;quiz.sel=-1;Snd.collect();quizPop(bl.x,bl.z,bl.w,"#5cff9a");
+ scene.remove(bl.g);bl.cell.b=null;bl.cell.t=worldTime+EM.BACK;quiz.balloons.splice(i,1);}
 function quizTap(sx,sy){let best=-1,bd=70;const v=new T.Vector3(),me=focusPos();
- quiz.balloons.forEach((bl,i)=>{if(Math.hypot(bl.x-me.x,bl.z-me.z)>(xr.id?XM.TAP:60))return;v.copy(bl.g.position).project(camera);if(v.z>1)return;
+ quiz.balloons.forEach((bl,i)=>{if(Math.hypot(bl.x-me.x,bl.z-me.z)>XM.TAP)return;v.copy(bl.g.position).project(camera);if(v.z>1)return;
   const d=Math.hypot((v.x+1)/2*innerWidth-sx,(1-v.y)/2*innerHeight-sy);if(d<bd){bd=d;best=i;}});
  if(best>=0){if(xr.id)xTake(best);else quizTakeBalloon(best);return true;}return false;}
-function quizSpeedPts(){return Math.max(1,5-Math.floor((performance.now()-quiz.qT)/12000));} // 5 points if answered within 12 s, one less for each 12 s after, at least 1
+function quizSpeedPts(){return Math.max(1,5-Math.floor((performance.now()-quiz.qT)/Math.max(12000,qPieces(quiz.q).length*6000)));} // 5 points, one less for each 6 s per letter or word (at least 12 s), never below 1
 function quizMyAdj(){const a=mp.teacher&&mp.teacher.adj;return a&&typeof a==="object"?+a[mp.myPeer]||0:0;}
 function quizAutoPush(){const tot=quiz.autoP+quizMyAdj();if(!quiz.autoDone&&tot>=quiz.goal){quiz.autoDone=true;pop("🏆 "+quiz.goal+" 分！");say("🏆 你拿到 "+quiz.goal+" 分，完成了！",4000);}
  mpPush({ap:{id:quiz.autoId,c:quiz.autoC,w:quiz.autoW,p:quiz.autoP,d:quiz.autoDone?Date.now():0}});}
 function quizSubmit(){
- if(!quiz.q){say("老師還沒出題喔",1600);return;}if(!quiz.got.length){say("先撞破禮物盒收集單字！",1800);return;}
+ if(!quiz.q){say("老師還沒出題喔",1600);return;}if(!quiz.got.length){say(qSpell(quiz.q)?"先去收集字母！":"先去收集單字氣球！",1800);return;}
  quiz.tries++;
  if(mp.solo||quizAuto()){const ok=qCheck(quiz.q,quiz.got);quiz.res={ok,auto:true};
   if(ok){const pts=quizSpeedPts();quiz.res.pts=pts;Snd.collect();
@@ -1742,13 +1743,14 @@ function quizSubmit(){
    else{quiz.score+=pts;pop("✔ 答對了！+"+pts+" 分");quiz.nextT=2.2;if(!quiz.won&&quiz.score>=50){quiz.won=true;say("🏆 你拿到 50 分了！繼續挑戰更高分吧",4000);}}}
   else{Snd.crash(3);if(quizAuto()){quiz.autoW++;quizAutoPush();}}
   return;}
- quiz.subN++;quiz.sub={id:quiz.q.id,n:quiz.subN,w:quiz.got.slice(0,14)};quiz.res=null;mpPush({qa:quiz.sub});Snd.tone(660,.12,"triangle",.14);}
+ quiz.subN++;quiz.sub={id:quiz.q.id,n:quiz.subN,w:qSpell(quiz.q)?[quiz.got.join("")]:quiz.got.slice(0,14)};quiz.res=null;mpPush({qa:quiz.sub});Snd.tone(660,.12,"triangle",.14);}
 function updateQuiz(dt){
  const on=quizOn();
  if(on!==quiz.on){quiz.on=on;document.body.classList.toggle("quiz",on);$("quizBar").style.display=on?"block":"none";
-  if(!on){quizClearBoxes();}else{say(mp.solo?"📝 作題練習：撞破禮物盒會飛出單字氣球，碰到或點氣球就收進答案框":"📝 老師出題後會顯示在上方；撞破禮物盒會飛出單字氣球，挑對的收進答案框！",3800);}
+  if(!on){quizClear();}else{say(mp.solo?"📝 作題練習：字母和單字氣球散落在地圖上，跑去碰它就收進答案框":"📝 老師出題後會顯示在上方；跑去收集需要的字母或單字氣球！",3800);}
   for(const m of botMeshes)m.visible=!on;}
  const xa=on?xCfg():null;if(!xa&&xr.id)xLeave();
+ if(quiz.view!==(on&&!xa)){quiz.view=on&&!xa;viewShift();}
  if(!on)return;
  for(const id of ["mTimer","wait","board","result"])$(id).style.display="none";
  if(xa){updateTimes(dt,xa);return;}
@@ -1767,27 +1769,19 @@ function updateQuiz(dt){
   const sc=mp.teacher.sc&&mp.teacher.sc[mp.myPeer];quiz.score=+sc||0;}
  if(!mp.solo&&mp.teacher){const ev=mp.teacher.ev;if(ev&&typeof ev==="object"){const k=+ev.k||0;if(quiz.evK<0)quiz.evK=k;else if(k!==quiz.evK){quiz.evK=k;
    const a=String(ev.a||"").slice(0,8),b=String(ev.b||"").slice(0,8),n=+ev.n||0;
-   if(!n)say("💰 "+a+" 撞到搶分箱，可是大家都還沒有分數",3000);else{say("💰 "+a+" 搶走了 "+b+" 的 "+n+" 分！",3400);if(ev.vp===mp.myPeer){Snd.crash(3);pop("💸 被搶走 "+n+" 分");}else if(ev.tp===mp.myPeer){Snd.collect();pop("💰 搶到 "+n+" 分！");}}}}else if(quiz.evK<0)quiz.evK=0;
+   if(!n)say("💰 "+a+" 碰到搶分氣球，可是大家都還沒有分數",3000);else{say("💰 "+a+" 搶走了 "+b+" 的 "+n+" 分！",3400);if(ev.vp===mp.myPeer){Snd.crash(3);pop("💸 被搶走 "+n+" 分");}else if(ev.tp===mp.myPeer){Snd.collect();pop("💰 搶到 "+n+" 分！");}}}}else if(quiz.evK<0)quiz.evK=0;
   if(quizAuto()&&!quiz.autoDone&&quiz.autoP+quizMyAdj()>=quiz.goal)quizAutoPush();
   const fin=Array.isArray(mp.teacher.fin)?mp.teacher.fin:[],fi=fin.findIndex(f=>f&&f.p===mp.myPeer);if(fi>=0&&!quiz.won){quiz.won=true;say("🏆 你是第 "+(fi+1)+" 個拿到 "+(+mp.teacher.gl||50)+" 分的人！",4500);}}
  else if(!quiz.q)quizNextSolo();
  if(quiz.nextT>0){quiz.nextT-=dt;if(quiz.nextT<=0&&(mp.solo||quizAuto()))quizNextSolo();}
- // gift boxes: smash to reveal a word
- while(quiz.boxes.filter(b=>!b.steal).length<12)quizSpawn(me);
- if(!mp.solo&&mp.teacher){quiz.stealT-=dt;if(quiz.stealT<=0&&!quiz.boxes.some(b=>b.steal)){quiz.stealT=35+Math.random()*25;quizSpawn(me,true);}}
- for(let i=quiz.boxes.length-1;i>=0;i--){const b=quiz.boxes[i],d=Math.hypot(b.x-me.x,b.z-me.z);
-  b.m.rotation.y+=dt*.6;b.m.position.y=Math.abs(Math.sin(worldTime*2+b.x))*.12;
-  if(d>95){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});quiz.boxes.splice(i,1);continue;}
-  if(b.steal&&d<(driving?3.2:1.8)&&me.y<2.5){scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material&&x.material.map)x.material.map.dispose();});quiz.boxes.splice(i,1);
-   quiz.stlK++;mpPush({stl:{k:quiz.stlK,rm:mp.code}});Snd.boing();pop("💰 搶分中…");continue;}
-  if(d<(driving?2.8:1.4)&&me.y<2.5){const w=quizPickWord();scene.remove(b.m);b.m.traverse(x=>{if(x.geometry)x.geometry.dispose();});quiz.boxes.splice(i,1);
-   Snd.boing();quizBalloon(b.x,b.z,w);}}
- // word balloons: float in place; walk into one (after stepping away) or tap it to take the word
- for(let i=quiz.balloons.length-1;i>=0;i--){const bl=quiz.balloons[i],d=Math.hypot(bl.x-me.x,bl.z-me.z);bl.t+=dt;
-  if(!bl.armed&&d>2.4)bl.armed=true;
-  const y=1.3+Math.sin(worldTime*1.8+bl.x)*.15+(bl.t>40?(bl.t-40)*3:0);bl.g.position.set(bl.x,y,bl.z);
-  if(bl.t>44||d>110){quizDropBalloon(i);continue;}
-  if(bl.armed&&d<(driving?2.8:1.3)&&me.y<3.5)quizTakeBalloon(i);}
+ if(!mp.solo&&mp.teacher){quiz.stealT-=dt;if(quiz.stealT<=0&&!quiz.steal){quiz.stealT=35+Math.random()*25;quizSpawn(me);}}
+ if(quiz.steal){const b=quiz.steal,d=Math.hypot(b.x-me.x,b.z-me.z);xBob(b,me,1.25);
+  if(d>95)quizDropSteal();
+  else if(d<(driving?3.2:1.8)&&me.y<3.5&&crash.stun<=0){quizDropSteal();quiz.stlK++;mpPush({stl:{k:quiz.stlK,rm:mp.code}});Snd.boing();pop("💰 搶分中…");}}
+ if(!quiz.q||quiz.autoDone){if(quiz.balloons.length)xClear();}
+ else{xr.scan-=dt;if(xr.scan<=0){xr.scan=.4;quizField(me);}
+  for(const b of quiz.balloons)xBob(b,me,1);
+  const hit=quiz.balloons.findIndex(b=>Math.hypot(b.x-me.x,b.z-me.z)<(driving?2.6:1.5));if(hit>=0&&me.y<3.5&&crash.stun<=0)quizTakeBalloon(hit);}
  for(let i=quiz.pops.length-1;i>=0;i--){const p=quiz.pops[i];p.t+=dt;p.s.position.y+=dt*1.6;p.s.material.opacity=Math.max(0,1-p.t/1.8);if(p.t>1.8){scene.remove(p.s);if(p.s.material.map)p.s.material.map.dispose();quiz.pops.splice(i,1);}}
  quizHud();
 }
@@ -1796,12 +1790,15 @@ function quizHud(){if(quiz.sel>=quiz.got.length)quiz.sel=-1;
  const q=quiz.q,res=quiz.res,auto=quizAuto(),key=JSON.stringify([q&&q.id,quiz.got,res,quiz.sub&&quiz.sub.n,quiz.score,quiz.tries,quiz.sel,auto,quiz.autoC,quiz.autoP,quizMyAdj(),quiz.autoDone,mp.teacher&&mp.teacher.gl]);if(key===qzHudKey)return;qzHudKey=key;
  const Q=$("qzQ");Q.textContent="";
  if(!q){Q.textContent="⏳ 等老師出題或開始競賽…";}
- else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"撞破禮物盒變出單字氣球，收集單字排成句子":"撞破禮物盒變出單字氣球，找到對應的英文單字")+(auto?"　｜　分數 "+(quiz.autoP+quizMyAdj())+" / "+quiz.goal:"　｜　我的分數 "+quiz.score+(mp.solo?" / 50":" / "+(+(mp.teacher&&mp.teacher.gl)||50)));Q.append(sm);}
+ else{Q.append(document.createTextNode("📝 "+q.zh));const sm=document.createElement("small");sm.textContent=(q.t==="s"?"跑去收集單字氣球，排成句子":qSpell(q)?"跑去收集字母，拼出這個單字（"+qPieces(q).length+" 個字母）":"跑去收集單字氣球，排出這個詞")+(auto?"　｜　分數 "+(quiz.autoP+quizMyAdj())+" / "+quiz.goal:"　｜　我的分數 "+quiz.score+(mp.solo?" / 50":" / "+(+(mp.teacher&&mp.teacher.gl)||50)));Q.append(sm);}
  if(auto&&quiz.autoDone){Q.textContent="🏆 完成！你拿到 "+(quiz.autoP+quizMyAdj())+" 分";const sm=document.createElement("small");sm.textContent="等老師公布結果，或繼續在城市裡逛逛";Q.append(sm);}
  const C=$("qzChips");C.textContent="";
- if(!quiz.got.length){const ph=document.createElement("span");ph.className="ph";ph.textContent="碰到單字氣球（或點它）就會收進這裡；點單字可以左右移動或刪除";C.append(ph);}
- quiz.got.forEach((w,i)=>{const b=document.createElement("button");b.type="button";b.textContent=qShow(w);if(i===quiz.sel)b.className="sel";
+ const spell=qSpell(q),gaps=new Set();if(spell){let n=0;for(const w of qWords(q.en)){n+=qLetters(w).length;gaps.add(n);}} // a gap after each word of "ice cream"
+ const gap=i=>{if(spell&&gaps.has(i)&&i<qPieces(q).length){const e=document.createElement("i");e.className="gap";C.append(e);}};
+ if(!quiz.got.length&&!spell){const ph=document.createElement("span");ph.className="ph";ph.textContent="碰到單字氣球（或點它）就會收進這裡；點單字可以左右移動或刪除";C.append(ph);}
+ quiz.got.forEach((w,i)=>{const b=document.createElement("button");b.type="button";gap(i);b.textContent=spell?w:qShow(w);if(i===quiz.sel)b.className="sel";
   b.addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quiz.sel=quiz.sel===i?-1:i;});C.append(b);});
+ if(spell)for(let i=quiz.got.length;i<qPieces(q).length;i++){gap(i);const e=document.createElement("span");e.className="slot";C.append(e);}
  const on=quiz.sel>=0;$("qzMove").style.display=on?"flex":"none";$("qzAct").style.display=on?"none":"flex";
  const M=$("qzMsg");let t="",col="#fff";
  if(res&&res.ok){t="✔ 答對了！"+(res.pts?(res.rk?"第 "+res.rk+" 個答對，":"")+"+"+res.pts+" 分":"")+((mp.solo||auto)&&!quiz.autoDone?"下一題馬上來…":"");col="#5cff9a";}
@@ -1844,31 +1841,38 @@ function xClear(){for(const b of quiz.balloons)if(b.cell)scene.remove(b.g);quiz.
 function xNext(au){const tb=xTables(au);let a,b,k=0;do{a=tb[Math.floor(Math.random()*tb.length)];b=1+Math.floor(Math.random()*9);}while(a===xr.a&&b===xr.b&&k++<20);
  xr.a=a;xr.b=b;xr.ans=a*b;xr.msg="";xr.scan=0;}
 const XC=["#ff5a6a","#2f8df0","#1fae63","#f08a00","#a04bf0","#f0569f"];
-function xMat(n){ // one picture per number: a balloon with the number on it
- let m=xr.mats.get(n);if(m)return m;const c=document.createElement("canvas");c.width=192;c.height=256;const g=c.getContext("2d"),col=XC[n*7%XC.length];
- g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=4;g.beginPath();g.moveTo(96,186);g.quadraticCurveTo(112,215,96,252);g.stroke();
- g.fillStyle=col;g.beginPath();g.moveTo(84,196);g.lineTo(108,196);g.lineTo(96,176);g.fill();g.beginPath();g.ellipse(96,96,86,92,0,0,7);g.fill();g.lineWidth=6;g.strokeStyle="#fff";g.stroke();
- g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(60,48,16,26,.6,0,7);g.fill();
- g.font='900 100px "Noto Sans TC","PingFang TC",Arial,sans-serif';g.textAlign="center";g.textBaseline="middle";g.lineWidth=12;g.lineJoin="round";g.strokeStyle="rgba(10,18,30,.75)";g.strokeText(n,96,102);g.fillStyle="#fff";g.fillText(n,96,102);
- const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;m=new T.SpriteMaterial({map:t,transparent:true,fog:false,alphaTest:.05});xr.mats.set(n,m);return m;}
+function xMat(n){ // one picture per number, letter or word: a balloon with the text on it
+ n=String(n);
+ let m=xr.mats.get(n);if(m)return m;const F=(z)=>'900 '+z+'px "Noto Sans TC","PingFang TC",Arial,sans-serif',num=/^\d+$/.test(n),big=n.length<=2,c=document.createElement("canvas"),g=c.getContext("2d");
+ g.font=F(76);const W=big?192:Math.ceil(Math.max(192,g.measureText(n).width+76)),X=W/2;c.width=W;c.height=256;
+ let h=0;for(const ch of n)h=h*31+ch.charCodeAt(0)>>>0;const col=n==="💰"?"#d99a00":XC[(num?n*7:h)%XC.length];
+ g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=4;g.beginPath();g.moveTo(X,186);g.quadraticCurveTo(X+16,215,X,252);g.stroke();
+ g.fillStyle=col;g.beginPath();g.moveTo(X-12,196);g.lineTo(X+12,196);g.lineTo(X,176);g.fill();g.beginPath();g.ellipse(X,96,X-10,92,0,0,7);g.fill();g.lineWidth=6;g.strokeStyle="#fff";g.stroke();
+ g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(X*.62,48,16,26,.6,0,7);g.fill();
+ g.font=F(big?(num?100:118):76);g.textAlign="center";g.textBaseline="middle";g.lineWidth=12;g.lineJoin="round";g.strokeStyle="rgba(10,18,30,.75)";g.strokeText(n,X,big&&!num?96:102);g.fillStyle="#fff";g.fillText(n,X,big&&!num?96:102);
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;m=new T.SpriteMaterial({map:t,transparent:true,fog:false,alphaTest:.05});m.userData.a=W/256;xr.mats.set(n,m);return m;}
+function xBob(b,me,z){b.g.position.y=1.8+Math.sin(worldTime*1.8+b.x)*.15;const k=clamp(Math.hypot(b.x-me.x,b.z-me.z)/24,1,1.9)*z*2.8;b.g.scale.set(k*b.g.material.userData.a,k,1);} // far ones are drawn larger so that they can be read
 function xDeal(){ // numbers come from a shuffled deck of all products, so every answer is about equally common
  if(!xr.deck.length){xr.deck=xr.pool.slice();for(let i=xr.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[xr.deck[i],xr.deck[j]]=[xr.deck[j],xr.deck[i]];}}
  return xr.deck.pop();}
 function xPool(au){const s=new Set();for(const a of xTables(au))for(let b=1;b<=9;b++)s.add(a*b);
  for(let k=0;s.size<20&&k<200;k++)s.add((1+Math.floor(Math.random()*9))*(1+Math.floor(Math.random()*9)));return [...s];}
 function xSet(b,n){b.w=String(n);b.g.material=xMat(n);}
-function xField(me){ // fill the blocks around the player, forget the ones left behind
- const S=XM.CELL,ci=Math.round(me.x/S),cj=Math.round(me.z/S),n=Math.ceil(XM.R/S);
- for(const [k,c] of xr.cells)if(Math.hypot(c.i*S-me.x,c.j*S-me.z)>XM.R+S){if(c.b){scene.remove(c.b.g);quiz.balloons.splice(quiz.balloons.indexOf(c.b),1);}xr.cells.delete(k);}
- for(let i=ci-n;i<=ci+n;i++)for(let j=cj-n;j<=cj+n;j++){const cx=i*S,cz=j*S;if(Math.hypot(cx-me.x,cz-me.z)>XM.R)continue;
+function xField(me,M,deal){ // fill the blocks around the player, forget the ones left behind
+ const S=M.CELL,ci=Math.round(me.x/S),cj=Math.round(me.z/S),n=Math.ceil(M.R/S);
+ for(const [k,c] of xr.cells)if(Math.hypot(c.i*S-me.x,c.j*S-me.z)>M.R+S){if(c.b){scene.remove(c.b.g);quiz.balloons.splice(quiz.balloons.indexOf(c.b),1);}xr.cells.delete(k);}
+ for(let i=ci-n;i<=ci+n;i++)for(let j=cj-n;j<=cj+n;j++){const cx=i*S,cz=j*S;if(Math.hypot(cx-me.x,cz-me.z)>M.R)continue;
   const key=i+","+j;let c=xr.cells.get(key);if(c&&(c.b||c.t>worldTime))continue;if(!chunkAt(cx,cz))continue;
   if(!c){c={i,j,b:null,t:0};xr.cells.set(key,c);}
   let ok=false;for(let k=0;k<10&&!ok;k++){const x=cx+(Math.random()-.5)*S*.7,z=cz+(Math.random()-.5)*S*.7;if(Math.hypot(x-me.x,z-me.z)<14||!chunkAt(x,z)||blocked(x,z,.9)||groundAt(x,z,.6)>=.6)continue;
-   ok=true;const nr=xDeal(),g=new T.Sprite(xMat(nr));g.scale.set(2.1,2.8,1);g.position.set(x,1.8,z);scene.add(g);c.b={x,z,w:String(nr),g,cell:c};quiz.balloons.push(c.b);}
+   ok=true;const nr=deal(),g=new T.Sprite(xMat(nr));g.scale.set(2.8*g.material.userData.a,2.8,1);g.position.set(x,1.8,z);scene.add(g);c.b={x,z,w:String(nr),g,cell:c};quiz.balloons.push(c.b);}
   if(!ok)c.t=worldTime+6;}
+}
+function xFar(me,ok){const front=b=>(b.x-me.x)*Math.sin(camYaw)+(b.z-me.z)*Math.cos(camYaw)>0?1:0;return quiz.balloons.filter(ok).map(b=>[front(b)+Math.random()*.6,b]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]);} // balloons to change, those behind the camera last so that pop() takes them first
+function xRace(me){xField(me,XM,xDeal);
  // the right answer is always somewhere in reach, but far enough away to have to run
  const d=b=>Math.hypot(b.x-me.x,b.z-me.z);let have=quiz.balloons.filter(b=>+b.w===xr.ans).length;
- if(have<XM.MIN){const front=b=>(b.x-me.x)*Math.sin(camYaw)+(b.z-me.z)*Math.cos(camYaw)>0?1:0,far=quiz.balloons.filter(b=>+b.w!==xr.ans&&d(b)>35).map(b=>[front(b)+Math.random()*.6,b]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]); // change balloons behind the camera first
+ if(have<XM.MIN){const far=xFar(me,b=>+b.w!==xr.ans&&d(b)>35);
   while(have<XM.MIN&&far.length){xSet(far.pop(),xr.ans);have++;}}
 }
 function xTake(i){const bl=quiz.balloons[i];if(!bl||xr.wait>0||xr.cool>0||xr.count>0||xr.done||!xr.ans)return;
@@ -1881,7 +1885,7 @@ function xLeave(){xr.id=0;xr.key="";document.body.classList.remove("xmode");$("x
 function updateTimes(dt,au){
  const me=focusPos(),id=+au.id||0,goal=+au.goal||10,end=!!au.end,fin=Array.isArray(mp.teacher.fin)?mp.teacher.fin:[];
  if(id!==xr.id){ // a new race (or this page was reloaded in the middle of one)
-  quizClearBoxes();document.body.classList.add("xmode");$("xEnd").style.display="none";$("xBoard").style.display="block";
+  quizClear();document.body.classList.add("xmode");$("xEnd").style.display="none";$("xBoard").style.display="block";
   xClear();xr.pool=xPool(au);xr.deck=[];
   Object.assign(xr,{id,c:0,w:0,a:0,b:0,ans:0,wait:0,cool:0,count:end?0:3,left:0,done:false,tm:-1,finN:fin.length,msg:"",key:""});
   try{const o=JSON.parse(sessionStorage.getItem("fbc_x")||"null");if(o&&o.id===id){xr.c=Math.max(0,o.c|0);xr.w=Math.max(0,o.w|0);xr.count=0;xr.done=!au.g&&xr.c>=goal;}}catch(e){}
@@ -1895,8 +1899,8 @@ function updateTimes(dt,au){
   xr.cool=Math.max(0,xr.cool-dt);
   if(xr.wait>0)xr.wait-=dt;
   if(xr.wait<=0&&(!xr.ans||xr.ok)){xr.ok=false;xNext(au);}
-  xr.scan-=dt;if(xr.scan<=0){xr.scan=.4;xField(me);}
-  for(const b of quiz.balloons){b.g.position.y=1.8+Math.sin(worldTime*1.8+b.x)*.15;const k=clamp(Math.hypot(b.x-me.x,b.z-me.z)/24,1,1.9);b.g.scale.set(2.1*k,2.8*k,1);}
+  xr.scan-=dt;if(xr.scan<=0){xr.scan=.4;xRace(me);}
+  for(const b of quiz.balloons)xBob(b,me,1);
   const hit=quiz.balloons.findIndex(b=>Math.hypot(b.x-me.x,b.z-me.z)<(driving?2.6:1.5));if(hit>=0&&me.y<3.5&&crash.stun<=0)xTake(hit);}
  for(let i=quiz.pops.length-1;i>=0;i--){const p=quiz.pops[i];p.t+=dt;p.s.position.y+=dt*1.6;p.s.material.opacity=Math.max(0,1-p.t/1.8);if(p.t>1.8){scene.remove(p.s);if(p.s.material.map)p.s.material.map.dispose();quiz.pops.splice(i,1);}}
  if(fin.length>xr.finN){for(let i=xr.finN;i<fin.length;i++){const f=fin[i];if(!f)continue;const mine=f.p===(au.g?"T"+xr.tm:mp.myPeer);say(xMedal(i+1)+" "+(mine?(au.g?"你們隊":"你"):String(f.n||"").slice(0,8))+" 第 "+(i+1)+" 個達到 "+goal+" 分！",3200);}xr.finN=fin.length;}
@@ -2224,7 +2228,7 @@ function updateMatch(dt){
   $("btnGo").style.display=host?"inline-block":"none";
   $("modeRow").style.display=host?"flex":"none";$("mdQuiz").style.display=mp.solo?"inline-block":"none";$("qzCfg").style.display=mp.solo&&mp.mode==="quiz"?"flex":"none";
   if(!mp.solo&&mp.md==="quiz"){mp.md="gift";mpPush({md:"gift"});}for(const b of $("modeRow").children)b.setAttribute("aria-pressed",b.dataset.md===mp.mode);
-  $("modeTxt").textContent=mp.mode==="quiz"?"📝 作題練習：選年級和題型，撞破禮物盒收集英文單字回答題目，系統自動批改":(mp.mode==="gun"?"🔫 槍戰模式：手槍要在地圖上撿，也有補血包；AI 槍手會追殺大家，玩家也能互相射擊。擊倒 +"+GUN.KILL+"，被擊倒 −"+GUN.DEATH:"🎁 禮物模式：5 分鐘內搶最多禮物");
+  $("modeTxt").textContent=mp.mode==="quiz"?"📝 作題練習：選年級和題型，跑去收集字母拼單字、收集單字排句子，系統自動批改":(mp.mode==="gun"?"🔫 槍戰模式：手槍要在地圖上撿，也有補血包；AI 槍手會追殺大家，玩家也能互相射擊。擊倒 +"+GUN.KILL+"，被擊倒 −"+GUN.DEATH:"🎁 禮物模式：5 分鐘內搶最多禮物");
  }else wt.style.display="none";
  $("restartMenu").style.display=host?"inline-block":"none";
  const ban=$("banner");let bt="";
@@ -2600,7 +2604,8 @@ function drawMinimap(dt){
  for(const v of mp.visible.slice(0,30))pin(v.x,v.z,v.type===2?5.5:4.2,v.type===2?"#b45cff":"#ffcf3f",v.type===2?"#fff":"#7a4b00");
  for(const p of mp.active){if(p.me)continue;const a=remotes.get(p.key);if(a)pin(a.vx,a.vz,4.6,MP.CSS[p.c],"#fff");}
  for(const e of gun.en)if(e.alive)pin(e.x,e.z,3.8,"#ff2a2a","#000");
- if(quiz.on)for(const b of xr.id?quiz.balloons.filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<86):quiz.boxes)pin(b.x,b.z,3.4,"#ff5ab4","#fff");
+ if(quiz.on)for(const b of quiz.balloons.filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<86))pin(b.x,b.z,3.4,"#ff5ab4","#fff");
+ if(quiz.on&&quiz.steal)pin(quiz.steal.x,quiz.steal.z,5,"#ffc400","#fff");
  for(const m of parked.vis.values()){const q=tx(m.g.position.x,m.g.position.z);if(Math.hypot(q[0]-R,q[1]-R)<R-4*dpr){g.fillStyle="#2d7ff0";g.fillRect(q[0]-3*dpr,q[1]-3*dpr,6*dpr,6*dpr);}}
  if(gun.on&&pick.near)for(const k of pick.near.slice(0,30))pin(k.x,k.z,k.type==="gun"?4.6:4,k.type==="gun"?"#ff8a00":"#3ddc84",k.type==="gun"?"#000":"#fff");
  if(!driving&&!crash.gone){const q=tx(car.position.x,car.position.z),dx=q[0]-R,dy=q[1]-R,d=Math.hypot(dx,dy);let qq=q;if(d>R-6*dpr)qq=[R+dx/d*(R-6*dpr),R+dy/d*(R-6*dpr)];
@@ -2754,7 +2759,7 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>{keys[e.code]=false;});
 window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false;touch.hold={};});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true);});
-function onResize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+function onResize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;viewShift();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 window.addEventListener("resize",onResize);window.addEventListener("orientationchange",()=>setTimeout(onResize,250));
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault());
