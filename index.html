@@ -258,7 +258,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
   <div style="font-size:42px">🎄❄️🏙️</div>
   <h1>雪境方城</h1>
   <h2>8 人連線禮物大戰 · 一局 3 分鐘</h2>
-  <p>和朋友在下雪的方塊城市裡步行、開車、飛上屋頂搶禮物！3 分鐘後禮物最多的人獲勝。</p>
+  <p>和朋友在下雪的方塊城市裡步行、開車、騎機車搶禮物！3 分鐘後禮物最多的人獲勝。</p>
   <div class="mpRules"><span>🎁 禮物 +1</span><span>⭐ 金禮物 +3</span><span>🎯 指定玩家禮物包：吃到隨機搶走那位玩家 1～3 個禮物</span><span>🔫 槍戰模式：AI 槍手追殺，擊倒 +2、被擊倒 −2</span></div>
   <div id="mpForm">
    <input id="mpName" maxlength="8" placeholder="輸入你的暱稱" autocomplete="off" enterkeyhint="go">
@@ -281,13 +281,14 @@ body.touch.playing.gunmode #tbShoot{display:flex}
    <div><h3>⌨️ 電腦</h3>
     <kbd>W A S D</kbd>／方向鍵 移動・<kbd>Shift</kbd> 跑步<br>
     <kbd>Space</kbd> 跳躍（開車時甩尾）・<kbd>E</kbd> 上／下車<br>
-    <kbd>U</kbd> 飛行・<kbd>Space</kbd>/<kbd>1</kbd> 上升・<kbd>C</kbd>/<kbd>2</kbd> 下降<br>
+    直升機：<kbd>Space</kbd> 上升・<kbd>C</kbd> 下降<br>
+    💥 撞到別的車會車毀，跑步撞到車也會跌倒<br>
     <kbd>R</kbd> 叫車・<kbd>H</kbd> 喇叭・<kbd>N</kbd> 日夜・<kbd>P</kbd>/<kbd>Esc</kbd> 暫停<br>
     滑鼠拖曳轉視角・滾輪縮放</div>
    <div><h3>📱 手機／平板</h3>
     左半邊螢幕：虛擬搖桿（推到底自動跑步）<br>
     右半邊拖曳：轉視角・兩指捏合：縮放<br>
-    右下按鈕：跳躍、飛行、上車、叫車<br>
+    右下按鈕：跳躍、上車、叫車<br>
     開車時：搖桿上＝油門、下＝煞車／倒車<br>
     建議橫向持握，體驗最佳</div>
   </div>
@@ -317,23 +318,19 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="message" class="panel"></div>
 <div id="combo"></div>
 <div id="hint" class="panel"></div>
-<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>U</kbd> 飛行 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
+<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
 
 <div id="touchUI">
  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
 </div>
 <button class="tb slotA w" data-act="jump"><span>⤒</span>跳</button>
-<button class="tb slotA f" data-act="up"><span>⏫</span>上升</button>
 <button class="tb slotA d nh" data-act="brake"><span>🌀</span>甩尾</button>
 <button class="tb slotA hh" data-act="up"><span>⏫</span>上升</button>
 <button class="tb slotD hh" data-act="down"><span>⏬</span>下降</button>
-<button class="tb slotB w f" data-act="car" id="tbCar"><span>🚗</span>上車</button>
+<button class="tb slotB w" data-act="car" id="tbCar"><span>🚗</span>上車</button>
 <button class="tb slotB d" data-act="car"><span>🚶</span>下車</button>
-<button class="tb slotC w" data-act="fly"><span>🪽</span>飛行</button>
-<button class="tb slotC f" data-act="fly"><span>🛬</span>降落</button>
 <button class="tb slotC d" data-act="horn"><span>📯</span>喇叭</button>
 <button class="tb slotD w" data-act="summon"><span>📍</span>叫車</button>
-<button class="tb slotD f" data-act="down"><span>⏬</span>下降</button>
 
 <div id="result" class="overlay">
  <div class="card panel">
@@ -359,7 +356,7 @@ body.touch.playing.gunmode #tbShoot{display:flex}
      <div class="tRow"><span>幾分獲勝</span><input id="xGoal" type="number" inputmode="numeric" min="1" max="100" value="10"><span>分（答對一題 1 分）</span></div>
      <div class="tRow"><span>取前幾名</span><select id="xTop"><option value="1">第 1 名就結束</option><option value="2">前 2 名</option><option value="3" selected>前 3 名</option><option value="5">前 5 名</option><option value="10">前 10 名</option><option value="0">全部學生都達標才結束</option></select></div></div>
     <div class="tRow"><button class="btn" id="xGo">▶ 開始競賽</button></div>
-    <p class="xNote">學生會看到像「7 × 8 = ？」的題目，在城市裡找到寫著正確答案的氣球，碰到或點它就作答，答對加 1 分並換下一題。最先達到獲勝分數的是第 1 名，之後依達標順序排名；取滿名次後自動結束，沒達標的學生依分數往下排。</p></section>
+    <p class="xNote">學生會看到像「7 × 8 = ？」的題目，答案氣球散落在整張地圖並持續補充，學生要跑圖找到正確答案、碰到它，答對加 1 分並換下一題。最先達到獲勝分數的是第 1 名，之後依達標順序排名；取滿名次後自動結束，沒達標的學生依分數往下排。</p></section>
    <section class="panel tBox" id="tEng"><h3>① 出題</h3>
     <div class="tRow"><select id="tBook"></select><select id="tType"><option value="w">單字題（給中文找英文單字）</option><option value="s">句子題（給中文句子組英文句子）</option><option value="m">單字＋句子混合</option></select><button class="btn" id="tRand">🎲 隨機出一題</button></div>
     <div id="tAutoBox"><label><input type="checkbox" id="tAutoQ"> 🤖 電腦隨機出題：每位學生各自拿到隨機題目，系統自動批改</label>
@@ -447,7 +444,7 @@ syncSeg();
 /* ---------- globals ---------- */
 let scene,camera,renderer,clock,hemi,sun,sky,stars,snow,snowPos,snowCount=0;
 let player,playerParts,car,carParts;
-let started=false,running=false,driving=false,flight=false,dead=false;
+let started=false,running=false,driving=false,dead=false;
 let worldTime=0,dayT=1,dayTarget=1,giftsGot=0,bounced=0,best=store.get("best",0);
 let showFps=store.get("fps",false),showMap=store.get("map",true);
 const pState={vy:0,onGround:true,speed:0,anim:0,heading:0};
@@ -922,10 +919,22 @@ const VEH={
  fire:{n:"消防車",i:"🚒",max:52,acc:22,r:1.9,arm:.4},
  bus:{n:"娃娃車",i:"🚌",max:48,acc:20,r:1.9,arm:.5},
  tank:{n:"戰車",i:"🪖",max:30,acc:16,r:2.1,arm:.2},
- heli:{n:"直升機",i:"🚁",max:58,acc:28,r:1.6,arm:.5,fly:true}};
+ heli:{n:"直升機",i:"🚁",max:58,acc:28,r:1.6,arm:.5,fly:true},
+ scooter:{n:"速克達機車",i:"🛵",max:34,acc:20,r:.5,arm:1,bike:1},
+ escooter:{n:"電動機車",i:"🛵",max:30,acc:26,r:.5,arm:1,bike:1},
+ delivery:{n:"外送機車",i:"🛵",max:32,acc:18,r:.5,arm:1,bike:1},
+ dirt:{n:"越野機車",i:"🏍️",max:46,acc:30,r:.5,arm:1,bike:1},
+ superbike:{n:"跑車型重機",i:"🏍️",max:92,acc:52,r:.5,arm:1,bike:1},
+ cruiser:{n:"美式重機",i:"🏍️",max:64,acc:32,r:.55,arm:1,bike:1},
+ citybike:{n:"淑女腳踏車",i:"🚲",max:13,acc:9,r:.4,arm:1,bike:1,pedal:1},
+ mtb:{n:"登山腳踏車",i:"🚵",max:17,acc:11,r:.4,arm:1,bike:1,pedal:1}};
+// collision shape: two circles, `o` in front of and behind the middle, each with radius `q`
+for(const [k,o,q] of [["bus",2.4,1.3],["fire",2.3,1.3],["ambulance",1.7,1.2],["tank",1.6,1.5],["heli",.9,1.3]])Object.assign(VEH[k],{o,q});
+for(const v of Object.values(VEH)){if(v.bike){v.o=.55;v.q=.4;}else if(!v.o){v.o=1.35;v.q=1.1;}}
 let vehType="xmas";
 function makeVehicle(t){
  if(t==="xmas"||!VEH[t])return makeCar();
+ if(VEH[t].bike)return makeBike(t);
  const g=new T.Group(),body=new T.Group();g.add(body);
  const M=(c,r=.5,m=.2)=>stdMat(c,r,m),dark=M(0x1f252b,.6),glass=new T.MeshStandardMaterial({color:C(0x223644),roughness:.12,metalness:.6});
  const hl=new T.MeshBasicMaterial({color:C(0xfff4cf)}),tl=new T.MeshBasicMaterial({color:C(0xff2a2a)});
@@ -974,12 +983,59 @@ function makeVehicle(t){
  const beams=[];if(t!=="heli"&&t!=="tank")for(const x of [-.7,.7]){const bm=new T.Mesh(new T.ConeGeometry(2.6,16,16,1,true),beamMat);bm.rotation.x=-Math.PI/2;bm.position.set(x,.75,10.3);bm.renderOrder=2;g.add(bm);beams.push(bm);}
  scene.add(g);carParts={body,wheels,beams,beamMat,rotor,blink,tail:g.userData.tail||null};return g;
 }
+function makeBike(t){ // everything hangs on `body`, so the whole bike leans into corners
+ const g=new T.Group(),body=new T.Group();g.add(body);const V=VEH[t];
+ const M=(c,r=.4,m=.3)=>stdMat(c,r,m),dark=M(0x1c2126,.7,.1),chrome=M(0xd8dee3,.25,.8),tire=M(0x15171a,.9,0),seatM=M(0x2a1d16,.8,0);
+ const hl=new T.MeshBasicMaterial({color:C(0xfff4cf)}),tl=new T.MeshBasicMaterial({color:C(0xff2a2a)}),wheels=[];
+ const box=(w,h,d,m,x,y,z,rx=0)=>{const o=part(body,new T.BoxGeometry(w,h,d),m,x,y,z);o.rotation.x=rx;return o;};
+ const bar=(x1,y1,z1,x2,y2,z2,r,m)=>{const a=new T.Vector3(x1,y1,z1),b=new T.Vector3(x2,y2,z2),d=b.clone().sub(a),o=part(body,new T.CylinderGeometry(r,r,d.length(),8),m,(x1+x2)/2,(y1+y2)/2,(z1+z2)/2);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;};
+ const wheel=(z,r,w)=>{const pivot=new T.Group();pivot.position.set(0,r,z);body.add(pivot);const spin=new T.Group();pivot.add(spin);
+  const tt=new T.Mesh(new T.TorusGeometry(r-w/2,w/2,8,20),tire);tt.rotation.y=Math.PI/2;tt.castShadow=true;spin.add(tt);
+  for(let i=0;i<3;i++){const sp=new T.Mesh(new T.BoxGeometry(V.pedal?.02:.05,(r-w/2)*2,V.pedal?.02:.07),chrome);sp.rotation.x=i*Math.PI/3;spin.add(sp);}
+  wheels.push({pivot,spin,front:z>0});};
+ let seat=.8,seatZ=-.3,lean=0,arm=-1.05;
+ if(t==="scooter"||t==="escooter"||t==="delivery"){const pa=M(t==="scooter"?0xd8342f:t==="escooter"?0xf3f6f7:0x2f7fd8),ac=t==="escooter"?M(0x19b8a6):dark;
+  wheel(.72,.27,.14);wheel(-.62,.27,.14);box(.42,.08,.6,dark,0,.34,.1);box(.4,.42,.85,pa,0,.55,-.5);box(.42,.1,.86,ac,0,.36,-.5);box(.36,.12,.8,seatM,0,.82,-.45);
+  box(.46,.62,.1,pa,0,.68,.5,-.25);box(.24,.1,.4,pa,0,.56,.74);bar(0,.27,.72,0,1.05,.42,.04,chrome);bar(-.36,1.08,.38,.36,1.08,.38,.03,dark);box(.3,.2,.16,pa,0,1.05,.48);
+  box(.2,.12,.04,hl,0,1.06,.58);box(.24,.08,.04,tl,0,.66,-.94);for(const x of [-.3,.3])bar(x,1.1,.4,x*1.2,1.32,.36,.015,chrome);
+  if(t==="delivery"){box(.62,.56,.56,M(0xffb020,.7,0),0,1.2,-.92);box(.64,.08,.58,dark,0,1.46,-.92);box(.3,.24,.02,M(0xffffff,.7,0),0,1.2,-1.21);}
+  seat=.86;}
+ else if(t==="dirt"){const pa=M(0x2bb24c);wheel(.82,.38,.14);wheel(-.72,.38,.16);box(.2,.3,.42,dark,0,.55,0);box(.24,.22,.5,pa,0,.92,.2,.15);box(.2,.08,.8,seatM,0,.97,-.35);
+  box(.18,.05,.6,pa,0,.9,.86);box(.18,.05,.6,pa,0,1.0,-.86,-.25);for(const x of [-.1,.1])bar(x,.38,.82,x,1.12,.48,.03,chrome);bar(0,.38,-.72,0,.55,0,.05,dark);bar(0,.55,0,0,.95,-.4,.04,pa);
+  bar(-.42,1.2,.42,.42,1.2,.42,.03,dark);box(.22,.24,.05,pa,0,1.06,.62);box(.14,.1,.04,hl,0,1.02,.66);box(.12,.06,.04,tl,0,1.0,-1.12);bar(.16,.5,-.1,.16,.75,-.8,.05,chrome);seat=1.0;seatZ=-.25;}
+ else if(t==="superbike"){const pa=M(0x1640d0,.2,.5),ac=M(0xffffff,.3,.3);wheel(.8,.35,.18);wheel(-.72,.35,.24);box(.3,.42,.6,dark,0,.52,.02);box(.36,.5,.62,pa,0,.62,.3,.2);box(.32,.26,.52,pa,0,.95,.08,.12);
+  box(.37,.09,.63,ac,0,.55,.3,.2);box(.3,.34,.36,pa,0,1.0,.62,.35);box(.26,.2,.04,new T.MeshStandardMaterial({color:C(0x223644),roughness:.12,metalness:.6}),0,1.2,.6,-.7);
+  box(.24,.08,.42,seatM,0,.92,-.38);box(.22,.14,.46,pa,0,1.0,-.76,.3);for(const x of [-.12,.12]){bar(x,.35,.8,x,.95,.5,.035,chrome);box(.09,.07,.04,hl,x*.8,.98,.83);}
+  bar(-.32,1.02,.46,.32,1.02,.46,.03,dark);box(.16,.05,.04,tl,0,1.05,-1.0);bar(0,.35,-.72,0,.5,0,.06,chrome);bar(.2,.4,-.1,.22,.6,-.85,.07,chrome);box(.2,.05,.4,pa,0,.73,.82);seat=.95;seatZ=-.38;lean=.55;arm=-.85;}
+ else if(t==="cruiser"){const pa=M(0x6b1020,.25,.5);wheel(1.05,.38,.17);wheel(-.78,.36,.26);box(.34,.4,.6,chrome,0,.5,.1);box(.36,.26,.62,pa,0,.86,.28,.08);box(.36,.12,.46,seatM,0,.76,-.28);box(.3,.1,.36,seatM,0,.86,-.66);
+  box(.3,.06,.7,pa,0,.78,-.82,-.15);box(.24,.05,.6,pa,0,.79,1.05);for(const x of [-.13,.13]){bar(x,.38,1.05,x,1.12,.52,.035,chrome);bar(x,1.1,.52,x*3.1,1.36,.36,.025,chrome);}
+  for(const x of [-.4,.4]){box(.1,.03,.2,dark,x,1.36,.3);box(.18,.32,.5,seatM,x*.8,.6,-.75);}bar(.22,.36,.1,.24,.36,-1.05,.06,chrome);bar(.22,.48,.1,.24,.46,-1.05,.05,chrome);
+  const lamp=part(body,new T.SphereGeometry(.12,10,8),hl,0,1.0,.72);lamp.scale.z=.6;box(.2,.08,.04,tl,0,.72,-1.18);seat=.8;seatZ=-.28;arm=-1.35;}
+ else{const pa=M(t==="citybike"?0xf2b822:0xff6a1f),w=t==="citybike"?.05:.09;wheel(.55,.34,w);wheel(-.55,.34,w);
+  bar(0,.34,-.55,0,.34,-.05,.022,pa);bar(0,.34,-.05,0,.86,-.2,.028,pa);bar(0,.34,-.55,0,.72,-.17,.018,pa);bar(0,.34,-.05,0,.8,.38,.028,pa);if(t==="mtb")bar(0,.76,-.18,0,.84,.37,.028,pa);else bar(0,.42,-.07,0,.7,.4,.022,pa);
+  bar(0,.34,.55,0,.98,.34,.025,chrome);bar(-.3,1.0,t==="mtb"?.36:.26,.3,1.0,t==="mtb"?.36:.26,.02,dark);box(.16,.06,.26,seatM,0,.9,-.22);
+  const crank=part(body,new T.CylinderGeometry(.1,.1,.03,12),chrome,.04,.34,-.05);crank.rotation.z=Math.PI/2;
+  if(t==="citybike"){box(.36,.24,.28,M(0x8a6a44,.9,0),0,.86,.56);box(.1,.03,.5,dark,0,.72,-.55);}box(.06,.06,.03,tl,0,.78,-.36);seat=.93;seatZ=-.22;lean=t==="mtb"?.35:.08;arm=-.65;}
+ const beamMat=new T.MeshBasicMaterial({color:C(0xfff1c4),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:true}),beams=[];
+ if(!V.pedal){const bm=new T.Mesh(new T.ConeGeometry(2.2,14,16,1,true),beamMat);bm.rotation.x=-Math.PI/2;bm.position.set(0,.9,7.8);bm.renderOrder=2;g.add(bm);beams.push(bm);}
+ scene.add(g);carParts={body,wheels,beams,beamMat,rotor:null,blink:[],tail:null,bike:{seat,seatZ,lean,arm,pedal:!!V.pedal,ph:0,rider:null,P:null}};return g;
+}
+function bikeRider(cp,col,on,dist=0){ // the person on the seat, made the first time someone rides
+ const b=cp&&cp.bike;if(!b)return;
+ if(on&&!b.rider){const sp=playerParts;b.rider=makePlayer(col);b.P=playerParts;playerParts=sp;cp.body.add(b.rider);b.rider.position.set(0,b.seat-.82*Math.cos(b.lean),b.seatZ-.82*Math.sin(b.lean)); // hips stay on the seat when leaning forward
+  const P=b.P;P.body.rotation.x=b.lean;P.body.position.z=0;for(const a of [P.armL,P.armR])a.rotation.x=b.arm-b.lean;P.armL.rotation.z=.12;P.armR.rotation.z=-.12;for(const l of [P.legL,P.legR])l.rotation.x=-.95-b.lean;}
+ if(!b.rider)return;b.rider.visible=on;
+ if(on&&b.pedal){b.ph+=dist*1.4;b.P.legL.rotation.x=-.75-b.lean+Math.sin(b.ph)*.4;b.P.legR.rotation.x=-.75-b.lean-Math.sin(b.ph)*.4;}
+}
 function vehFx(cp,dt,on){
  if(cp.rotor){cp.rotor.rotation.y+=dt*(on?28:3);if(cp.tail)cp.tail.rotation.x+=dt*(on?40:4);}
  if(cp.blink&&cp.blink.length){const ph=Math.floor(worldTime*6)%2;cp.blink.forEach(([m,c],i)=>m.color.setHex(on&&(i%2)===ph?c:0x333333));}
 }
 /* parked vehicles: random spots along the roads, the same spots for everyone */
-const PARK={PER:9,RANGE:200};const parked={vis:new Map(),taken:new Set(),mine:[]};
+const PARK={PER:14,RANGE:200,BACK:90};const parked={vis:new Map(),taken:new Map(),mine:[]}; // taken: id -> when; the spot is filled again after BACK seconds
+function parkUsed(id){if(!parked.taken.has(id))parked.taken.set(id,worldTime);}
+function parkTake(id){parked.vis.delete(id);parked.taken.set(id,worldTime);parked.mine.push([id,worldTime]);mpPush({vk:parkMine()});}
+function parkMine(){parked.mine=parked.mine.filter(e=>worldTime-e[1]<PARK.BACK-30).slice(-40);return parked.mine.map(e=>e[0]);}
 function parkList(me){
  const out=[],kinds=Object.keys(VEH),ccx=Math.floor(me.x/CELL),ccz=Math.floor(me.z/CELL);
  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cx=ccx+dx,cz=ccz+dz;
@@ -990,9 +1046,9 @@ function parkList(me){
  return out;}
 function updateParked(){
  if(!started)return;const me=focusPos();
- for(const p of mp.active)if(!p.me&&Array.isArray(p.vk))for(const id of p.vk)if(typeof id==="string")parked.taken.add(id);
+ for(const p of mp.active)if(!p.me&&Array.isArray(p.vk))for(const id of p.vk)if(typeof id==="string")parkUsed(id);
  const keep=new Set();
- for(const k of parkList(me)){if(parked.taken.has(k.id))continue;if(Math.hypot(k.x-me.x,k.z-me.z)>PARK.RANGE)continue;
+ for(const k of parkList(me)){const kd=Math.hypot(k.x-me.x,k.z-me.z);if(parked.taken.has(k.id)){if(worldTime-parked.taken.get(k.id)<PARK.BACK||kd<40)continue;parked.taken.delete(k.id);}if(kd>PARK.RANGE)continue;
   let m=parked.vis.get(k.id);
   if(!m){if(blocked(k.x,k.z,1.6))continue;const sc=carParts;const g=makeVehicle(k.type);const cp=carParts;carParts=sc;
    if(cp.beamMat)cp.beamMat.opacity=0;g.position.set(k.x,0,k.z);g.rotation.y=k.a;m={g,cp,k};parked.vis.set(k.id,m);}
@@ -1005,11 +1061,10 @@ function nearParked(){if(driving)return null;let best=null,bd=5.5;const p=player
 function takeParked(m){ // leave the old ride behind (it disappears) and take this one
  scene.remove(car);car.traverse(x=>{if(x.geometry)x.geometry.dispose();});
  car=m.g;carParts=m.cp;vehType=m.k.type;cState.angle=m.g.rotation.y;cState.alt=0;
- parked.vis.delete(m.k.id);parked.taken.add(m.k.id);parked.mine.push(m.k.id);if(parked.mine.length>40)parked.mine.shift();
- mpPush({vt:vehType,vk:parked.mine});
+ crash.gone=false;parkTake(m.k.id);mpPush({vt:vehType});
 }
 function setVehicle(t){
- if(!VEH[t])return;const old=car,sc=carParts;
+ if(!VEH[t])return;crash.gone=false;crash.ret=0;const old=car,sc=carParts;
  const nc=makeVehicle(t);nc.position.copy(old.position);nc.rotation.y=old.rotation.y;
  if(!VEH[t].fly)nc.position.y=0;
  scene.remove(old);old.traverse(x=>{if(x.geometry)x.geometry.dispose();});void sc;
@@ -1019,6 +1074,83 @@ function setVehicle(t){
  say(VEH[t].i+" 換成「"+VEH[t].n+"」"+(driving?"":"，已送到最近的道路，靠近按 E 上車")+(VEH[t].fly?"（Space 上升、C 下降）":""),2600);
  $("garage").style.display="none";
 }
+
+/* ---------- crashes: hitting another vehicle wrecks both; people get knocked down ---------- */
+const CR={HIT:6,RUN:8,STUN:1.8,WRECK:12,BACK:10};
+const crash={ev:[],n:0,seen:new Map(),wrecks:[],fx:[],stun:0,safe:0,gone:false,ret:0,kx:0,kz:0,geo:null,px:0,pz:0};
+function vehGap(x,z,a,t,x2,z2,a2,t2){ // free space between two vehicles (t = null: a person); below 0 they touch
+ const A=t?VEH[t]:{o:0,q:.4},B=VEH[t2];let best=1e9;
+ for(const i of (t?[1,-1]:[0]))for(const j of [1,-1]){const d=Math.hypot(x+Math.sin(a)*A.o*i-x2-Math.sin(a2)*B.o*j,z+Math.cos(a)*A.o*i-z2-Math.cos(a2)*B.o*j)-A.q-B.q;if(d<best)best=d;}
+ return best;}
+function crashBit(m,x,y,z,vx,vy,vz,s,life,grow){crash.fx.length>140&&scene.remove(crash.fx.shift().o);const o=new T.Mesh(m[0],m[1]);o.position.set(x,y,z);o.scale.setScalar(s);scene.add(o);crash.fx.push({o,vx,vy,vz,s,t:0,life,grow});}
+function crashKit(){if(!crash.geo){const b=new T.BoxGeometry(1,1,1),p=new T.IcosahedronGeometry(1,0),B=(c,o=1)=>new T.MeshBasicMaterial({color:C(c),transparent:o<1,opacity:o,depthWrite:o===1});
+  crash.geo={fire:[p,B(0xff8a1c)],hot:[p,B(0xffe066)],smoke:[p,B(0x3a3f45,.55)],metal:[b,B(0x4a525a)]};}return crash.geo;}
+function crashBoom(x,y,z){const K=crashKit(),R=()=>Math.random()-.5;
+ for(let i=0;i<9;i++)crashBit(i%2?K.fire:K.hot,x+R(),y+.8,z+R(),R()*9,2+Math.random()*5,R()*9,.35+Math.random()*.4,.6+Math.random()*.4,1);
+ for(let i=0;i<12;i++)crashBit(K.metal,x+R(),y+.8,z+R(),R()*16,4+Math.random()*7,R()*16,.12+Math.random()*.22,1.6,0);}
+function addWreck(t,x,y,z,a,g,cp){ // a burnt vehicle that smokes for a while and then disappears
+ if(!g){const sc=carParts;g=makeVehicle(t);cp=carParts;carParts=sc;}
+ bikeRider(cp,0,false);for(const b of cp.beams)b.visible=false;
+ g.visible=true;g.position.set(x,y,z);g.rotation.set(0,a,0);cp.body.rotation.set(VEH[t].bike?0:-.06,0,VEH[t].bike?1.35:.13);
+ const mats=new Set();g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)mats.add(o.material);});for(const m of mats)m.color.multiplyScalar(.3);
+ if(cp.wheels.length&&!VEH[t].bike){const w=cp.wheels[0].pivot;w.position.x*=1.7;w.position.y=.2;w.rotation.z=1.2;}
+ crash.wrecks.push({g,x,y,z,t:0,puff:0});if(crash.wrecks.length>8)dropWreck(0);
+ crashBoom(x,y,z);const d=Math.hypot(x-focusPos().x,z-focusPos().z);if(d<70)Snd.crash(d<20?40:12);}
+function dropWreck(i){const w=crash.wrecks[i];scene.remove(w.g);w.g.traverse(x=>{if(x.geometry)x.geometry.dispose();});crash.wrecks.splice(i,1);}
+function crashTell(t,x,y,z,a,hit){crash.n++;crash.ev.push([crash.n,t,Math.round(x*10),Math.round(z*10),Math.round(a*100),Math.round(y*10),hit||""]);if(crash.ev.length>5)crash.ev.shift();mpPush({cr:crash.ev});}
+function knockDown(vx,vz){const l=Math.hypot(vx,vz)||1,v=Math.min(9,3+l*.2);crash.stun=CR.STUN;crash.kx=vx/l*v;crash.kz=vz/l*v;pState.vy=4.5;pState.onGround=false;crash.safe=CR.STUN+1.5;}
+function wreckMine(hit){ // my own vehicle is destroyed and I am thrown off
+ const c=car.position,t=vehType,vx=cState.vx,vz=cState.vz,a=cState.angle;crashTell(t,c.x,c.y,c.z,a,hit);
+ let px=c.x,pz=c.z;for(const [s,f] of [[2.4,0],[-2.4,0],[0,-3.6],[0,3.6]]){const x=c.x+Math.cos(a)*s+Math.sin(a)*f,z=c.z-Math.sin(a)*s+Math.cos(a)*f;if(!blocked(x,z,.4,c.y)){px=x;pz=z;break;}}
+ addWreck(t,c.x,c.y,c.z,a,car,carParts);player.position.set(px,c.y,pz);player.visible=true;driving=false;
+ cState.vx=cState.vz=cState.fwd=0;cState.alt=0;cState.shake=1;vehType="xmas";car=makeVehicle(vehType);car.visible=false;car.position.set(0,-500,0);applyBeams();
+ crash.gone=true;crash.ret=CR.BACK;knockDown(vx,vz);setModeClass();mpPush({vt:vehType});pop("💥 車禍！");say("💥 車毀了！找路邊的車，或 "+CR.BACK+" 秒後按「叫車」",3200);}
+function applyBeams(){const n=1-dayT;carParts.beamMat.opacity=n>.35?(n-.35)*.28:0;for(const b of carParts.beams)b.visible=n>.35;}
+function wreckParked(m){const p=m.g.position;crashTell(m.k.type,p.x,p.y,p.z,m.g.rotation.y);parkTake(m.k.id);addWreck(m.k.type,p.x,p.y,p.z,m.g.rotation.y,m.g,m.cp);}
+function updateCrash(dt){
+ crash.safe=Math.max(0,crash.safe-dt);crash.ret=Math.max(0,crash.ret-dt);
+ const me=focusPos();
+ // what other players crashed into
+ const live=new Set();
+ for(const p of mp.active){if(p.me)continue;live.add(p.key);const last=crash.seen.get(p.key);let top=last===undefined?0:last;
+  for(const e of p.cr){if(!Array.isArray(e))continue;const n=+e[0]||0;if(n>top)top=n;if(last===undefined||n<=last||!VEH[e[1]])continue;
+   const x=(+e[2]||0)/10,z=(+e[3]||0)/10,y=clamp((+e[5]||0)/10,0,200);if(Math.hypot(x-me.x,z-me.z)<160)addWreck(e[1],x,y,z,(+e[4]||0)/100);
+   if(e[6]===mp.myPeer&&driving&&crash.safe<=0&&Math.hypot(x-me.x,z-me.z)<25)wreckMine();}
+  crash.seen.set(p.key,top);}
+ for(const k of crash.seen.keys())if(!live.has(k))crash.seen.delete(k);
+ // did I touch a vehicle since the last frame?
+ const x0=crash.px,z0=crash.pz,moved=Math.hypot(me.x-x0,me.z-z0),jumped=moved>12;
+ if(!jumped&&crash.stun<=0&&gun.dead<=0){
+  const vx=driving?cState.vx:(me.x-x0)/Math.max(dt,.001),vz=driving?cState.vz:(me.z-z0)/Math.max(dt,.001),mine=driving?vehType:null,ang=driving?cState.angle:0,steps=Math.min(8,Math.max(1,Math.ceil(moved/.7)));
+  const list=[];
+  for(const m of parked.vis.values())list.push({x:m.g.position.x,y:m.g.position.y,z:m.g.position.z,a:m.g.rotation.y,t:m.k.type,vx:0,vz:0,m});
+  for(const p of mp.active){const a=remotes.get(p.key);if(a&&p.m===2)list.push({x:a.vx,y:a.vy,z:a.vz,a:a.va,t:p.vt,vx:a.sx||0,vz:a.sz||0,p});}
+  if(!driving&&!crash.gone)list.push({x:car.position.x,y:car.position.y,z:car.position.z,a:car.rotation.y,t:vehType,vx:0,vz:0,own:true});
+  for(const o of list){if(Math.abs(o.y-me.y)>2.2||Math.hypot(o.x-me.x,o.z-me.z)>9+moved)continue;
+   const rx=vx-o.vx,rz=vz-o.vz,rel=Math.hypot(rx,rz);if((o.x-x0)*rx+(o.z-z0)*rz<=0)continue; // moving apart
+   let touch=false;for(let i=1;i<=steps&&!touch;i++)touch=vehGap(lerp(x0,me.x,i/steps),lerp(z0,me.z,i/steps),ang,mine,o.x,o.z,o.a,o.t)<0;
+   if(!touch)continue;
+   if(crash.safe<=0&&driving&&rel>CR.HIT){if(o.m)wreckParked(o.m);wreckMine(o.p?o.p.key:"");break;}
+   if(crash.safe<=0&&!driving&&Math.hypot(o.vx,o.vz)>4){knockDown(o.vx,o.vz);Snd.crash(20);pop("💥 被撞倒了！");break;}
+   if(crash.safe<=0&&!driving&&rel>CR.RUN&&!o.p){ // running into a standing vehicle
+    if(o.m)wreckParked(o.m);else{const c=car.position;crashTell(vehType,c.x,c.y,c.z,car.rotation.y);addWreck(vehType,c.x,c.y,c.z,car.rotation.y,car,carParts);vehType="xmas";car=makeVehicle(vehType);car.visible=false;car.position.set(0,-500,0);applyBeams();crash.gone=true;crash.ret=CR.BACK;mpPush({vt:vehType});}
+    knockDown(-vx,-vz);pop("💥 車禍！");say("💥 跑太快撞上車子了！靠近車子時放慢腳步",2600);break;}
+   me.x=x0;me.z=z0;if(driving){cState.vx*=-.2;cState.vz*=-.2;}break;}} // a slow bump just stops
+ // thrown off: slide, lie down, get up again
+ if(crash.stun>0){crash.stun=Math.max(0,crash.stun-dt);const pp=player.position,nx=pp.x+crash.kx*dt,nz=pp.z+crash.kz*dt;if(!blocked(nx,nz,.4,pp.y)){pp.x=nx;pp.z=nz;}
+  crash.kx*=Math.exp(-2.5*dt);crash.kz*=Math.exp(-2.5*dt);playerParts.body.rotation.x=-1.5;playerParts.body.position.y=.3;}
+ crashSync();
+ // smoke, sparks, wrecks
+ for(let i=crash.wrecks.length-1;i>=0;i--){const w=crash.wrecks[i];w.t+=dt;w.puff-=dt;
+  if(w.puff<=0){w.puff=.28;const K=crashKit();crashBit(K.smoke,w.x+(Math.random()-.5),w.y+1,w.z+(Math.random()-.5),.5,1.8+Math.random(),.2,.3,2,2);if(w.t<6)crashBit(Math.random()<.5?K.fire:K.hot,w.x+(Math.random()-.5),w.y+.8,w.z+(Math.random()-.5),0,1.6,0,.28,.5,1);}
+  if(w.t>CR.WRECK)dropWreck(i);}
+ for(let i=crash.fx.length-1;i>=0;i--){const f=crash.fx[i],o=f.o;f.t+=dt;const k=f.t/f.life;if(k>=1){scene.remove(o);crash.fx.splice(i,1);continue;}
+  o.position.x+=f.vx*dt;o.position.z+=f.vz*dt;o.position.y+=f.vy*dt;
+  if(!f.grow){f.vy-=18*dt;o.rotation.x+=dt*9;o.rotation.y+=dt*7;if(o.position.y<.1){o.position.y=.1;f.vy*=-.3;f.vx*=.6;f.vz*=.6;}}
+  o.scale.setScalar(f.s*(f.grow===2?(1+k*3)*(1-k*k):f.grow===1?(1+k)*(1-k):1-k*k));}
+}
+function crashSync(){const p=focusPos();crash.px=p.x;crash.pz=p.z;} // after a jump in position that is not movement
+function crashInput(inp){if(crash.stun>0){inp.mx=inp.my=inp.mag=0;inp.jump=inp.up=inp.down=inp.brake=inp.sprint=false;}return inp;}
 
 /* ---------- bots (instanced: a handful of draw calls for all of them) ---------- */
 let botMeshes=[],bots=[];
@@ -1148,7 +1280,7 @@ function mpGiftById(r,id){
 function mpNear(r,p){const cx=Math.floor((p.x+CELL/2)/CELL),cz=Math.floor((p.z+CELL/2)/CELL),out=[];
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)out.push(...mpCell(r,cx+a,cz+b));return out;}
 function mpPush(p){if(mp.room&&mp.joined&&!mp.solo)mp.room.presence(p).catch(()=>{});}
-function mpFull(){const p=focusPos();return {vk:parked.mine,rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
+function mpFull(){const p=focusPos();return {vk:parkMine(),cr:crash.ev,rd:mp.rd,vt:vehType,hg:gun.has,dk:gun.dk,sh:gun.sh,pk:pick.mine,rm:mp.code,md:mp.md,k:gun.k,d:gun.d,kr:gun.kr,n:mp.name,c:mp.color,j:mp.j,r:mp.r,g:mp.g,rs:mp.rs,x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:0,m:0,a:0};}
 function mpPlayers(r){
  const list=[];
  for(const p of mp.peers){
@@ -1158,7 +1290,7 @@ function mpPlayers(r){
   list.push({key:p.peer,me:false,n:s.n.slice(0,8),c:(s.c|0)&7,j:num(s.j,0,9e15),g:s.r===r&&Array.isArray(s.g)?s.g.slice(0,200):[],
    x:num(s.x,-1.7e6,1.7e6)/10,y:num(s.y,0,3000)/10,z:num(s.z,-1.7e6,1.7e6)/10,h:num(s.h,-1e4,1e4)/100,m:(s.m|0)%3,a:num(s.a,-1e5,1e5)/100,
    md:s.md==="gun"?"gun":"gift",k:s.kr===r?num(s.k,0,999):0,d:s.kr===r?num(s.d,0,999):0,en:Array.isArray(s.en)?s.en.slice(0,6):[],rd:!!s.rd,hg:!!s.hg,dd:!!s.dd,vt:VEH[s.vt]?s.vt:"xmas",
-   sh:s.kr===r&&Array.isArray(s.sh)?s.sh.slice(-10):[],dk:s.kr===r&&Array.isArray(s.dk)?s.dk.slice(0,80).filter(x=>typeof x==="string"):[],pk:Array.isArray(s.pk)?s.pk.slice(-60):[],vk:Array.isArray(s.vk)?s.vk.slice(-40):[]});
+   sh:s.kr===r&&Array.isArray(s.sh)?s.sh.slice(-10):[],dk:s.kr===r&&Array.isArray(s.dk)?s.dk.slice(0,80).filter(x=>typeof x==="string"):[],pk:Array.isArray(s.pk)?s.pk.slice(-60):[],vk:Array.isArray(s.vk)?s.vk.slice(-40):[],cr:Array.isArray(s.cr)?s.cr.slice(-5):[]});
  }
  if(mp.joined){const p=focusPos();list.push({key:mp.myPeer,me:true,n:mp.name,c:mp.color,j:mp.j,g:mp.r===r?mp.g:[],x:p.x,y:p.y,z:p.z,md:mp.md,k:gun.kr===r?gun.k:0,d:gun.kr===r?gun.d:0,en:[],rd:mp.rd,hg:gun.has,dd:gun.dead>0,vt:vehType,sh:[],dk:gun.kr===r?gun.dk:[],pk:[]});}
  list.sort((a,b)=>a.j-b.j||(a.key<b.key?-1:1));
@@ -1270,18 +1402,19 @@ function updateRemotes(dt){
   if(!a.init){a.vx=p.x;a.vy=p.y;a.vz=p.z;a.vh=p.h;a.va=p.a;a.init=true;}
   const k=Math.min(1,dt*10),ox=a.vx,oz=a.vz;
   a.vx=lerp(a.vx,p.x,k);a.vy=lerp(a.vy,p.y,k);a.vz=lerp(a.vz,p.z,k);
+  {const q=Math.min(1,dt*6),d=Math.max(dt,.001);a.sx=lerp(a.sx||0,(a.vx-ox)/d,q);a.sz=lerp(a.sz||0,(a.vz-oz)/d,q);}
   const ang=(from,to)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*k;
   a.vh=ang(a.vh,p.h);a.va=ang(a.va,p.a);
   const speed=Math.hypot(a.vx-ox,a.vz-oz)/Math.max(dt,.001),drive=p.m===2;
   a.cr.visible=drive;a.pl.visible=!drive;
   vehFx(a.cp,dt,drive);
-  if(drive){a.cr.position.set(a.vx,a.vy,a.vz);a.cr.rotation.y=a.va;for(const w of a.cp.wheels)w.spin.rotation.x+=speed*dt/.42;}
+  if(drive){a.cr.position.set(a.vx,a.vy,a.vz);a.cr.rotation.y=a.va;bikeRider(a.cp,MP.COLORS[p.c],true,speed*dt);for(const w of a.cp.wheels)w.spin.rotation.x+=speed*dt/.42;}
   else{a.pl.position.set(a.vx,a.vy,a.vz);a.pl.rotation.y=a.vh;
-   a.anim+=dt*(speed>8?13:9)*(speed>.5?1:0);const fly=p.m===1,sw=speed>.5&&!fly?Math.sin(a.anim)*(speed>8?.9:.6):0,P=a.pp;
-   P.legL.rotation.x=lerp(P.legL.rotation.x,fly?.3:sw,.3);P.legR.rotation.x=lerp(P.legR.rotation.x,fly?.1:-sw,.3);
-   P.armL.rotation.x=lerp(P.armL.rotation.x,fly?0:-sw*.8,.3);P.armR.rotation.x=lerp(P.armR.rotation.x,fly?0:sw*.8,.3);
-   P.armL.rotation.z=lerp(P.armL.rotation.z,fly?-1.3:0,.2);P.armR.rotation.z=lerp(P.armR.rotation.z,fly?1.3:0,.2);
-   P.body.rotation.x=lerp(P.body.rotation.x,fly&&speed>1?.9:0,.1);if(P.gun.visible)P.armR.rotation.x=-.9;
+   a.anim+=dt*(speed>8?13:9)*(speed>.5?1:0);const down=p.m===1,sw=speed>.5&&!down?Math.sin(a.anim)*(speed>8?.9:.6):0,P=a.pp;
+   P.legL.rotation.x=lerp(P.legL.rotation.x,sw,.3);P.legR.rotation.x=lerp(P.legR.rotation.x,-sw,.3);
+   P.armL.rotation.x=lerp(P.armL.rotation.x,-sw*.8,.3);P.armR.rotation.x=lerp(P.armR.rotation.x,sw*.8,.3);
+   P.armL.rotation.z=lerp(P.armL.rotation.z,0,.2);P.armR.rotation.z=lerp(P.armR.rotation.z,0,.2);
+   P.body.rotation.x=lerp(P.body.rotation.x,down?-1.5:0,.25);P.body.position.y=down?.3:0;if(P.gun.visible)P.armR.rotation.x=-.9;
    a.pl.visible=!p.dd;}
   labelTexture(xr.id?p.n:p.n+"  "+(mp.scores.get(p.key)||0)+"🎁",MP.CSS[p.c],a.label);a.label.scale.set(xr.id?2.8:5.2,xr.id?.7:1.3,1);
   a.label.position.set(a.vx,a.vy+(drive?3.6:3),a.vz);
@@ -1362,7 +1495,7 @@ function gunArm(dt){
  const P=playerParts;if(!P)return;
  if(!gun.myGun){gun.myGun=new T.Mesh(new T.BoxGeometry(.13,.16,.8),stdMat(0x1a1a1a,.4,.7));gun.myGun.position.set(0,-.6,.32);P.armR.add(gun.myGun);}
  gun.myGun.visible=gun.on&&gun.has&&!driving;gun.aim=Math.max(0,(gun.aim||0)-dt);
- if(gun.on&&gun.has&&!driving&&!flight){P.armR.rotation.x=gun.aim>0?-1.5:-.9;P.armR.rotation.z=0;}
+ if(gun.on&&gun.has&&!driving){P.armR.rotation.x=gun.aim>0?-1.5:-.9;P.armR.rotation.z=0;}
 }
 function gunPvp(me){ // shots other players fired at me (each shot is applied once)
  for(const p of mp.active){if(p.me)continue;const seen=gun.shSeen.get(p.key);let mx=seen===undefined?0:seen;
@@ -1559,7 +1692,7 @@ function quizTakeBalloon(i){const bl=quiz.balloons[i];
  if(quiz.got.length>=14){say("答案格滿了，先刪掉一些",1600);return;}
  quiz.got.push(bl.w);quiz.res=null;quiz.sel=-1;Snd.collect();quizPop(bl.x,bl.z,bl.w,"#5cff9a");quizDropBalloon(i);}
 function quizTap(sx,sy){let best=-1,bd=70;const v=new T.Vector3(),me=focusPos();
- quiz.balloons.forEach((bl,i)=>{if(Math.hypot(bl.x-me.x,bl.z-me.z)>60)return;v.copy(bl.g.position).project(camera);if(v.z>1)return;
+ quiz.balloons.forEach((bl,i)=>{if(Math.hypot(bl.x-me.x,bl.z-me.z)>(xr.id?XM.TAP:60))return;v.copy(bl.g.position).project(camera);if(v.z>1)return;
   const d=Math.hypot((v.x+1)/2*innerWidth-sx,(1-v.y)/2*innerHeight-sy);if(d<bd){bd=d;best=i;}});
  if(best>=0){if(xr.id)xTake(best);else quizTakeBalloon(best);return true;}return false;}
 function quizSpeedPts(){return Math.max(1,5-Math.floor((performance.now()-quiz.qT)/12000));} // 5 points if answered within 12 s, one less for each 12 s after, at least 1
@@ -1652,8 +1785,8 @@ $("qzSend").addEventListener("click",()=>{if(quiz.res&&quiz.res.ok)return;quizSu
 function qFillBooks(){for(const id of ["qzBook","tBook"]){const el=$(id),v=el.value;el.innerHTML=qBookOpts();if(v&&[...el.options].some(o=>o.value===v))el.value=v;}}qFillBooks();
 
 /* ---------- times-table race: find the balloon with the right product, 1 point each ---------- */
-const xr={id:0,c:0,w:0,a:0,b:0,ans:0,wait:0,cool:0,count:0,left:0,done:false,finN:0,shown:0,msg:"",ok:false,key:""};
-const X_N=10;
+const xr={id:0,c:0,w:0,a:0,b:0,ans:0,wait:0,cool:0,count:0,left:0,done:false,finN:0,shown:0,msg:"",ok:false,key:"",cells:new Map(),deck:[],scan:0,pool:[],mats:new Map()};
+const XM={CELL:30,R:112,BACK:18,MIN:2,TAP:9}; // one balloon per 30 m block, kept within 112 m of the player; an eaten one returns after 18 s
 function xCfg(){return quizAuto()&&mp.teacher.auto.x?mp.teacher.auto:null;}
 function xTables(au){const t=Array.isArray(au.tb)?au.tb.map(Number).filter(n=>n>=1&&n<=9&&n%1===0):[];return t.length?t:[2,3,4,5,6,7,8,9];}
 function xSave(){try{sessionStorage.setItem("fbc_x",JSON.stringify({id:xr.id,c:xr.c,w:xr.w}));}catch(e){}}
@@ -1664,47 +1797,61 @@ function xRows(st,fin,id){
  rows.sort((a,b)=>(a.f<0?1e9:a.f)-(b.f<0?1e9:b.f)||b.p-a.p||(a.n<b.n?-1:a.n>b.n?1:0));
  rows.forEach((r,i)=>{const q=rows[i-1];r.rk=q&&r.f<0&&q.f<0&&q.p===r.p?q.rk:i+1;});return rows;}
 function xMedal(rk){return ["🥇","🥈","🥉"][rk-1]||rk+".";}
-function xClear(){while(quiz.balloons.length)quizDropBalloon(0);}
+function xClear(){for(const b of quiz.balloons)if(b.cell)scene.remove(b.g);quiz.balloons=quiz.balloons.filter(b=>!b.cell);xr.cells.clear();}
 function xNext(au){const tb=xTables(au);let a,b,k=0;do{a=tb[Math.floor(Math.random()*tb.length)];b=1+Math.floor(Math.random()*9);}while(a===xr.a&&b===xr.b&&k++<20);
- xr.a=a;xr.b=b;xr.ans=a*b;xr.msg="";xClear();}
-function xWrong(){ // near misses first, so the answer has to be known and not guessed
- const {a,b,ans}=xr,near=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+1,ans-1,ans+10,ans-10,(ans%10)*10+Math.floor(ans/10)].filter(n=>n>0&&n<=99&&n!==ans),has=new Set(quiz.balloons.map(x=>+x.w));
- const free=near.filter(n=>!has.has(n));if(free.length&&Math.random()<.7)return free[Math.floor(Math.random()*free.length)];
- for(let k=0;k<30;k++){const n=(1+Math.floor(Math.random()*9))*(1+Math.floor(Math.random()*9));if(n!==ans&&!has.has(n))return n;}
- return free.length?free[0]:ans+2;}
-function xSpawn(me,n){ // more than half of the balloons land in front of the camera
- for(let k=0;k<30;k++){const a=Math.random()<.6?Math.atan2(Math.cos(camYaw),Math.sin(camYaw))+(Math.random()-.5)*1.8:Math.random()*6.283,d=9+Math.random()*26,x=me.x+Math.cos(a)*d,z=me.z+Math.sin(a)*d;
- if(quiz.balloons.some(b=>Math.hypot(b.x-x,b.z-z)<6))continue;
- if(blocked(x,z,.9)||groundAt(x,z,.6)>=.6)continue;
- quizBalloon(x,z,String(n));const bl=quiz.balloons[quiz.balloons.length-1];bl.sp.scale.set(8.4,2.1,1);return true;}return false;}
+ xr.a=a;xr.b=b;xr.ans=a*b;xr.msg="";xr.scan=0;}
+const XC=["#ff5a6a","#2f8df0","#1fae63","#f08a00","#a04bf0","#f0569f"];
+function xMat(n){ // one picture per number: a balloon with the number on it
+ let m=xr.mats.get(n);if(m)return m;const c=document.createElement("canvas");c.width=192;c.height=256;const g=c.getContext("2d"),col=XC[n*7%XC.length];
+ g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=4;g.beginPath();g.moveTo(96,186);g.quadraticCurveTo(112,215,96,252);g.stroke();
+ g.fillStyle=col;g.beginPath();g.moveTo(84,196);g.lineTo(108,196);g.lineTo(96,176);g.fill();g.beginPath();g.ellipse(96,96,86,92,0,0,7);g.fill();g.lineWidth=6;g.strokeStyle="#fff";g.stroke();
+ g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(60,48,16,26,.6,0,7);g.fill();
+ g.font='900 100px "Noto Sans TC","PingFang TC",Arial,sans-serif';g.textAlign="center";g.textBaseline="middle";g.lineWidth=12;g.lineJoin="round";g.strokeStyle="rgba(10,18,30,.75)";g.strokeText(n,96,102);g.fillStyle="#fff";g.fillText(n,96,102);
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;m=new T.SpriteMaterial({map:t,transparent:true,fog:false,alphaTest:.05});xr.mats.set(n,m);return m;}
+function xDeal(){ // numbers come from a shuffled deck of all products, so every answer is about equally common
+ if(!xr.deck.length){xr.deck=xr.pool.slice();for(let i=xr.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[xr.deck[i],xr.deck[j]]=[xr.deck[j],xr.deck[i]];}}
+ return xr.deck.pop();}
+function xPool(au){const s=new Set();for(const a of xTables(au))for(let b=1;b<=9;b++)s.add(a*b);
+ for(let k=0;s.size<20&&k<200;k++)s.add((1+Math.floor(Math.random()*9))*(1+Math.floor(Math.random()*9)));return [...s];}
+function xSet(b,n){b.w=String(n);b.g.material=xMat(n);}
+function xField(me){ // fill the blocks around the player, forget the ones left behind
+ const S=XM.CELL,ci=Math.round(me.x/S),cj=Math.round(me.z/S),n=Math.ceil(XM.R/S);
+ for(const [k,c] of xr.cells)if(Math.hypot(c.i*S-me.x,c.j*S-me.z)>XM.R+S){if(c.b){scene.remove(c.b.g);quiz.balloons.splice(quiz.balloons.indexOf(c.b),1);}xr.cells.delete(k);}
+ for(let i=ci-n;i<=ci+n;i++)for(let j=cj-n;j<=cj+n;j++){const cx=i*S,cz=j*S;if(Math.hypot(cx-me.x,cz-me.z)>XM.R)continue;
+  const key=i+","+j;let c=xr.cells.get(key);if(c&&(c.b||c.t>worldTime))continue;if(!chunkAt(cx,cz))continue;
+  if(!c){c={i,j,b:null,t:0};xr.cells.set(key,c);}
+  let ok=false;for(let k=0;k<10&&!ok;k++){const x=cx+(Math.random()-.5)*S*.7,z=cz+(Math.random()-.5)*S*.7;if(Math.hypot(x-me.x,z-me.z)<14||!chunkAt(x,z)||blocked(x,z,.9)||groundAt(x,z,.6)>=.6)continue;
+   ok=true;const nr=xDeal(),g=new T.Sprite(xMat(nr));g.scale.set(2.1,2.8,1);g.position.set(x,1.8,z);scene.add(g);c.b={x,z,w:String(nr),g,cell:c};quiz.balloons.push(c.b);}
+  if(!ok)c.t=worldTime+6;}
+ // the right answer is always somewhere in reach, but far enough away to have to run
+ const d=b=>Math.hypot(b.x-me.x,b.z-me.z);let have=quiz.balloons.filter(b=>+b.w===xr.ans).length;
+ if(have<XM.MIN){const front=b=>(b.x-me.x)*Math.sin(camYaw)+(b.z-me.z)*Math.cos(camYaw)>0?1:0,far=quiz.balloons.filter(b=>+b.w!==xr.ans&&d(b)>35).map(b=>[front(b)+Math.random()*.6,b]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]); // change balloons behind the camera first
+  while(have<XM.MIN&&far.length){xSet(far.pop(),xr.ans);have++;}}
+}
 function xTake(i){const bl=quiz.balloons[i];if(!bl||xr.wait>0||xr.cool>0||xr.count>0||xr.done||!xr.ans)return;
  const n=+bl.w;
  if(n===xr.ans){xr.c++;xr.ok=true;xr.msg="✔ 答對了！"+xr.a+" × "+xr.b+" = "+xr.ans+"，+1 分";xr.wait=.8;Snd.collect();pop("✔ +1 分");quizPop(bl.x,bl.z,bl.w,"#5cff9a");
   const au=xCfg();if(au&&xr.c>=(+au.goal||10)){xr.done=true;pop("🏆 達標！");}}
  else{xr.w++;xr.ok=false;xr.msg="✘ "+xr.a+" × "+xr.b+" 不是 "+n+"，再找找看";xr.cool=1.5;Snd.crash(3);}
- quizDropBalloon(i);xPush();}
+ scene.remove(bl.g);bl.cell.b=null;bl.cell.t=worldTime+XM.BACK;quiz.balloons.splice(i,1);xPush();}
 function xLeave(){xr.id=0;xr.key="";document.body.classList.remove("xmode");$("xBoard").style.display="none";$("xEnd").style.display="none";xClear();quiz.q=null;quiz.autoId=0;quiz.autoDone=false;quiz.autoP=0;quiz.autoC=0;quiz.autoW=0;quiz.goal=0;qzHudKey="";}
 function updateTimes(dt,au){
  const me=focusPos(),id=+au.id||0,goal=+au.goal||10,end=!!au.end,fin=Array.isArray(mp.teacher.fin)?mp.teacher.fin:[];
  if(id!==xr.id){ // a new race (or this page was reloaded in the middle of one)
   quizClearBoxes();document.body.classList.add("xmode");$("xEnd").style.display="none";$("xBoard").style.display="block";
+  xClear();xr.pool=xPool(au);xr.deck=[];
   Object.assign(xr,{id,c:0,w:0,a:0,b:0,ans:0,wait:0,cool:0,count:end?0:3,left:0,done:false,finN:fin.length,msg:"",key:""});
   try{const o=JSON.parse(sessionStorage.getItem("fbc_x")||"null");if(o&&o.id===id){xr.c=Math.max(0,o.c|0);xr.w=Math.max(0,o.w|0);xr.count=0;xr.done=xr.c>=goal;}}catch(e){}
-  xPush();if(!end)say("✖️ 九九乘法競賽：找到寫著答案的氣球，碰到或點它！先到 "+goal+" 分獲勝",3600);}
+  xPush();if(!end)say("✖️ 九九乘法競賽：答案氣球散落在整張地圖，跑去找到正確答案碰它！先到 "+goal+" 分獲勝",3600);}
  if(end||xr.done){if(quiz.balloons.length)xClear();}
  else if(xr.count>0){const n=Math.ceil(xr.count);if(n!==xr.left){xr.left=n;pop("⏳ "+n);Snd.tone(660,.15,"triangle",.18);}xr.count-=dt;if(xr.count<=0)pop("🏁 開始！");}
  else{
   xr.cool=Math.max(0,xr.cool-dt);
   if(xr.wait>0)xr.wait-=dt;
   if(xr.wait<=0&&(!xr.ans||xr.ok)){xr.ok=false;xNext(au);}
-  if(xr.wait<=0){
-   for(let i=quiz.balloons.length-1;i>=0;i--)if(Math.hypot(quiz.balloons[i].x-me.x,quiz.balloons[i].z-me.z)>60)quizDropBalloon(i);
-   let right=0;for(const b of quiz.balloons)if(+b.w===xr.ans)right++;
-   while(right<2&&xSpawn(me,xr.ans))right++;
-   while(quiz.balloons.length<X_N&&xSpawn(me,xWrong()));
-   for(let i=quiz.balloons.length-1;i>=0;i--){const bl=quiz.balloons[i];bl.g.position.y=1.3+Math.sin(worldTime*1.8+bl.x)*.15;
-    const d=Math.hypot(bl.x-me.x,bl.z-me.z),k=clamp(d/14,1,3);bl.sp.scale.set(8.4*k,2.1*k,1); // far numbers stay readable
-    if(d<(driving?2.8:1.3)&&me.y<3.5){xTake(i);break;}}}}
+  xr.scan-=dt;if(xr.scan<=0){xr.scan=.4;xField(me);}
+  for(const b of quiz.balloons){b.g.position.y=1.8+Math.sin(worldTime*1.8+b.x)*.15;const k=clamp(Math.hypot(b.x-me.x,b.z-me.z)/24,1,1.9);b.g.scale.set(2.1*k,2.8*k,1);}
+  const hit=quiz.balloons.findIndex(b=>Math.hypot(b.x-me.x,b.z-me.z)<(driving?2.6:1.5));if(hit>=0&&me.y<3.5&&crash.stun<=0)xTake(hit);}
  for(let i=quiz.pops.length-1;i>=0;i--){const p=quiz.pops[i];p.t+=dt;p.s.position.y+=dt*1.6;p.s.material.opacity=Math.max(0,1-p.t/1.8);if(p.t>1.8){scene.remove(p.s);if(p.s.material.map)p.s.material.map.dispose();quiz.pops.splice(i,1);}}
  if(fin.length>xr.finN){for(let i=xr.finN;i<fin.length;i++){const f=fin[i];if(!f)continue;const mine=f.p===mp.myPeer;say(xMedal(i+1)+" "+(mine?"你":String(f.n||"").slice(0,8))+" 第 "+(i+1)+" 個達到 "+goal+" 分！",3200);}xr.finN=fin.length;}
  xHud(au,goal,end,fin);
@@ -1879,7 +2026,7 @@ function updateMatch(dt){
   if(mpGiftById(r,id).type===2&&w.target===mp.myPeer&&w.key!==mp.myPeer&&w.amt>0&&mp.joined)say("😱 "+mpNameOf(w.key)+" 搶走你 "+w.amt+" 個禮物！",2400);}
  // send my position ~12 times a second
  if(mp.joined&&now-mp.lastPush>(mp.room&&mp.room.kind==="peer"?100:80)){mp.lastPush=now;const p=focusPos();
-  mpPush({x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:Math.round(pState.heading*100)%62832,m:driving?2:flight?1:0,a:Math.round(cState.angle*100)%62832});}
+  mpPush({x:Math.round(p.x*10),y:Math.round(p.y*10),z:Math.round(p.z*10),h:Math.round(pState.heading*100)%62832,m:driving?2:crash.stun>0?1:0,a:Math.round(cState.angle*100)%62832});}
  if(mp.joined&&phase==="end"&&mp.lastFinal!==r){mp.lastFinal=r;const mine=mp.scores.get(mp.myPeer)||0;if(mine>best){best=mine;store.set("best",best);}}
  // HUD bits (5 times a second)
  mpHud-=dt;if(mpHud>0)return;mpHud=.2;
@@ -2111,10 +2258,11 @@ function input(){
 /* ---------- actions ---------- */
 function nearCar(){return !driving&&(player.position.distanceTo(car.position)<5.5||!!nearParked());}
 function enterExit(){
+ if(crash.stun>0)return;
  if(!driving){
   if(!nearCar()){say("先靠近路邊的車子（或按「叫車」）再上車！");return;}
   {const pm=nearParked();if(pm&&player.position.distanceTo(car.position)>=Math.hypot(pm.g.position.x-player.position.x,pm.g.position.z-player.position.z))takeParked(pm);}
-  flight=false;driving=true;player.visible=false;cState.vx=cState.vz=0;cState.alt=car.position.y;document.body.classList.toggle("heli",!!VEH[vehType].fly);Snd.door();
+  driving=true;player.visible=false;cState.vx=cState.vz=0;cState.alt=car.position.y;document.body.classList.toggle("heli",!!VEH[vehType].fly);Snd.door();
   say(VEH[vehType].i+" 上車！"+(VEH[vehType].fly?"Space 上升、C 下降，上＝前進":"上＝油門，下＝煞車／倒車"));
  }else{
   const sp=Math.hypot(cState.vx,cState.vz);if(sp>12){say("車速太快，先減速再下車！");return;}
@@ -2122,18 +2270,13 @@ function enterExit(){
   for(const side of [1,-1]){const x=car.position.x+Math.cos(a)*2.6*side,z=car.position.z-Math.sin(a)*2.6*side;
    if(!blocked(x,z,.4,car.position.y)){player.position.set(x,groundAt(x,z,.3,car.position.y),z);placed=true;break;}}
   if(!placed)player.position.set(car.position.x,groundAt(car.position.x,car.position.z,.3,car.position.y),car.position.z);
-  driving=false;player.visible=true;cState.vx=cState.vz=0;pState.vy=0;car.position.y=groundAt(car.position.x,car.position.z,1.5,car.position.y);cState.alt=car.position.y;Snd.door();say("🚶 已下車");
+  driving=false;player.visible=true;bikeRider(carParts,0,false);if(carParts.bike)carParts.body.rotation.z=.12;crash.safe=Math.max(crash.safe,1);cState.vx=cState.vz=0;pState.vy=0;car.position.y=groundAt(car.position.x,car.position.z,1.5,car.position.y);cState.alt=car.position.y;Snd.door();say("🚶 已下車");
  }
- setModeClass();
-}
-function toggleFlight(){
- if(driving)return;flight=!flight;pState.vy=0;
- if(flight){player.position.y=Math.max(player.position.y,1.5);Snd.whoosh();say("🪽 飛行模式！"+(document.body.classList.contains("touch")?"按住上升／下降":"Space/1 上升・C/2 下降"));}
- else say("🛬 降落中…");
- setModeClass();
+ setModeClass();crashSync();
 }
 function summonCar(){
  if(driving)return;const p=player.position;
+ if(crash.gone){if(crash.ret>0){say("🔧 新車準備中，還要 "+Math.ceil(crash.ret)+" 秒，也可以找路邊的車",1800);return;}crash.gone=false;car.visible=true;}
  const rx=Math.round(p.x/ROAD)*ROAD,rz=Math.round(p.z/ROAD)*ROAD;
  let x,z,a;
  if(Math.abs(p.x-rx)<Math.abs(p.z-rz)){x=rx+3;z=p.z;a=0;}else{x=p.x;z=rz-3;a=Math.PI/2;}
@@ -2142,8 +2285,8 @@ function summonCar(){
 }
 function horn(){Snd.horn();const p=car.position;for(let i=0;i<Q.bots;i++){const b=bots[i];if(b.state==="walk"&&b.pos.distanceTo(p)<16){b.dir=Math.atan2(b.pos.x-p.x,b.pos.z-p.z);b.timer=2;}}}
 function toggleDay(){dayTarget=dayTarget>.5?0:1;say(dayTarget?"☀️ 白天":"🌙 聖誕夜");}
-function respawn(){driving=false;flight=false;player.visible=true;player.position.set(-3,0,8);car.position.set(3,0,12);cState.angle=0;cState.vx=cState.vz=0;camYaw=0;setModeClass();updateChunks(true);}
-function setModeClass(){const c=document.body.classList;c.toggle("drive",driving);c.toggle("fly",!driving&&flight);c.toggle("walk",!driving&&!flight);c.toggle("heli",driving&&!!(VEH[vehType]||{}).fly);}
+function respawn(){driving=false;bikeRider(carParts,0,false);crash.gone=false;crash.stun=0;car.visible=true;player.visible=true;player.position.set(-3,0,8);car.position.set(3,0,12);cState.angle=0;cState.vx=cState.vz=0;camYaw=0;setModeClass();crashSync();updateChunks(true);}
+function setModeClass(){const c=document.body.classList;c.toggle("drive",driving);c.toggle("walk",!driving);c.toggle("heli",driving&&!!(VEH[vehType]||{}).fly);}
 
 /* ---------- updates ---------- */
 function updatePlayer(dt,inp){
@@ -2151,7 +2294,7 @@ function updatePlayer(dt,inp){
  let dx=fx*inp.my+rx*inp.mx,dz=fz*inp.my+rz*inp.mx;const l=Math.hypot(dx,dz);
  const pp=player.position;let moving=l>.05;
  if(moving){dx/=l;dz/=l;
-  const sp=(flight?(inp.sprint?44:24):(inp.sprint?11:5.5))*(touch.active?Math.max(.35,inp.mag):1);
+  const sp=(inp.sprint?11:5.5)*(touch.active?Math.max(.35,inp.mag):1);
   const target=Math.atan2(dx,dz);let diff=target-pState.heading;diff=Math.atan2(Math.sin(diff),Math.cos(diff));pState.heading+=diff*Math.min(1,dt*12);
   const nx=pp.x+dx*sp*dt,nz=pp.z+dz*sp*dt;
   if(!blocked(nx,nz,.4,pp.y)){pp.x=nx;pp.z=nz;}
@@ -2161,27 +2304,21 @@ function updatePlayer(dt,inp){
   if(worldTime-lastCamInput>1.5&&!touch.active&&inp.my>0){let d=pState.heading-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*(inp.my>0?1.6:.9));}
  }else pState.speed=0;
  const ground=groundAt(pp.x,pp.z,.35,pp.y);
- if(flight){
-  if(inp.up)pp.y=Math.min(220,pp.y+(inp.sprint?40:26)*dt);
-  if(inp.down)pp.y=Math.max(ground,pp.y-(inp.sprint?40:26)*dt);
-  pState.vy=0;pState.onGround=pp.y<=ground+.01;
- }else{
-  if(inp.jump&&pState.onGround){pState.vy=7.5;pState.onGround=false;Snd.jump();}
-  pState.vy-=20*dt;pp.y+=pState.vy*dt;
-  if(pp.y<=ground){if(pState.vy<-16)Snd.crash(4);pp.y=ground;pState.vy=0;pState.onGround=true;}else pState.onGround=false;
- }
+ if(inp.jump&&pState.onGround){pState.vy=7.5;pState.onGround=false;Snd.jump();}
+ pState.vy-=20*dt;pp.y+=pState.vy*dt;
+ if(pp.y<=ground){if(pState.vy<-16)Snd.crash(4);pp.y=ground;pState.vy=0;pState.onGround=true;}else pState.onGround=false;
  player.rotation.y=pState.heading;
  // animation
  const P=playerParts;pState.anim+=dt*(pState.speed>8?13:9)*(moving?1:0);
- const sw=moving&&!flight&&pState.onGround?Math.sin(pState.anim)*(pState.speed>8?.9:.6):0;
- P.legL.rotation.x=lerp(P.legL.rotation.x,flight?.3:sw,.3);P.legR.rotation.x=lerp(P.legR.rotation.x,flight?.1:-sw,.3);
- P.armL.rotation.x=lerp(P.armL.rotation.x,flight?0:-sw*.8,.3);P.armR.rotation.x=lerp(P.armR.rotation.x,flight?0:sw*.8,.3);
- P.armL.rotation.z=lerp(P.armL.rotation.z,flight?-1.3:(pState.onGround?0:-.5),.2);P.armR.rotation.z=lerp(P.armR.rotation.z,flight?1.3:(pState.onGround?0:.5),.2);
- P.body.rotation.x=lerp(P.body.rotation.x,flight&&moving?.9:0,.1);
- P.body.position.y=flight?Math.sin(worldTime*3)*.12:(moving&&pState.onGround?Math.abs(Math.sin(pState.anim))*.06:0);
+ const sw=moving&&pState.onGround?Math.sin(pState.anim)*(pState.speed>8?.9:.6):0;
+ P.legL.rotation.x=lerp(P.legL.rotation.x,sw,.3);P.legR.rotation.x=lerp(P.legR.rotation.x,-sw,.3);
+ P.armL.rotation.x=lerp(P.armL.rotation.x,-sw*.8,.3);P.armR.rotation.x=lerp(P.armR.rotation.x,sw*.8,.3);
+ P.armL.rotation.z=lerp(P.armL.rotation.z,pState.onGround?0:-.5,.2);P.armR.rotation.z=lerp(P.armR.rotation.z,pState.onGround?0:.5,.2);
+ P.body.rotation.x=lerp(P.body.rotation.x,0,.1);
+ P.body.position.y=moving&&pState.onGround?Math.abs(Math.sin(pState.anim))*.06:0;
  // sprint into bots → light bounce
  for(let i=0;i<Q.bots;i++){const b=bots[i];if(b.state!=="walk")continue;const ddx=b.pos.x-pp.x,ddz=b.pos.z-pp.z;
-  if(Math.abs(ddx)<.9&&Math.abs(ddz)<.9&&Math.abs(pp.y-b.pos.y)<1.5){if(inp.sprint||flight||pState.vy<-2)bounceBot(b,pp.x,pp.z,dx*6,dz*6,12);else{b.pos.x+=ddx*.3;b.pos.z+=ddz*.3;}}}
+  if(Math.abs(ddx)<.9&&Math.abs(ddz)<.9&&Math.abs(pp.y-b.pos.y)<1.5){if(inp.sprint||pState.vy<-2)bounceBot(b,pp.x,pp.z,dx*6,dz*6,12);else{b.pos.x+=ddx*.3;b.pos.z+=ddz*.3;}}}
 }
 let MAXF=68;const MAXR=18;
 function updateCar(dt,inp){
@@ -2210,7 +2347,8 @@ function updateCar(dt,inp){
  car.rotation.y=S.angle;player.position.set(cp.x,cp.y,cp.z);
  // visual body motion
  S.roll=lerp(S.roll,clamp(-lat*.025-turn*sp*.004,-.12,.12),.15);S.pitch=lerp(S.pitch,clamp(-th*.03*(fwd>0?1:-1)+(hb?.03:0),-.05,.05),.1);
- carParts.body.rotation.z=S.roll;carParts.body.rotation.x=S.pitch;
+ if(carParts.bike){S.lean=lerp(S.lean||0,clamp(-turn*sp*.022,-.6,.6),Math.min(1,dt*8));carParts.body.rotation.z=S.lean;bikeRider(carParts,MP.COLORS[mp.color],true,fwd*dt);}
+ else{carParts.body.rotation.z=S.roll;carParts.body.rotation.x=S.pitch;}
  for(const w of carParts.wheels){w.spin.rotation.x+=fwd*dt/.42;if(w.front)w.pivot.rotation.y=S.steer*.45;}
  // bots
  for(let i=0;i<Q.bots;i++){const b=bots[i];if(b.state!=="walk")continue;
@@ -2229,7 +2367,7 @@ function updateCamera(dt){
   void vAng;
  }
  const sp=driving?Math.abs(cState.fwd):0;
- const dist=(driving?10.5+sp*.05:(flight?10:7.5))*camZoom;
+ const dist=(driving?10.5+sp*.05:7.5)*camZoom;
  const pitch=driving?Math.max(.12,camPitch-.06):camPitch;
  const ty=t.y+(driving?1.6:1.5);
  _look.set(t.x,ty,t.z);
@@ -2256,15 +2394,15 @@ let hudTimer=0;
 function updateHUD(dt){
  hudTimer-=dt;if(hudTimer>0)return;hudTimer=.15;
  const p=focusPos();
- $("hMode").textContent=driving?"🚗 駕駛":flight?"🪽 飛行":"🚶 步行";
+ $("hMode").textContent=driving?(VEH[vehType]||VEH.xmas).i+" 駕駛":"🚶 步行";
  $("hSpeed").textContent=Math.round((driving?Math.abs(cState.fwd):pState.speed)*3.6);
  $("hGifts").textContent=mp.scores.get(mp.myPeer)||0;$("hBounce").textContent=bounced;
  $("hArea").textContent="📍 "+Math.floor((p.x+HALF)/CHUNK)+","+Math.floor((p.z+HALF)/CHUNK);
  const h=$("hint"),touchMode=document.body.classList.contains("touch");let txt="";
  const nc=nearCar();$("tbCar").classList.toggle("glow",nc);
- if(nc&&!flight){const pm=nearParked(),v=pm&&player.position.distanceTo(car.position)>=Math.hypot(pm.g.position.x-player.position.x,pm.g.position.z-player.position.z)?VEH[pm.k.type]:VEH[vehType]||VEH.xmas;
+ if(nc){const pm=nearParked(),v=pm&&player.position.distanceTo(car.position)>=Math.hypot(pm.g.position.x-player.position.x,pm.g.position.z-player.position.z)?VEH[pm.k.type]:VEH[vehType]||VEH.xmas;
   txt=touchMode?v.i+" 點「上車」開"+v.n:v.i+" 按 E 開"+v.n;}
- else if(flight&&player.position.y>3&&roofAt(player.position.x,player.position.z)>0)txt=touchMode?"🏢 按「降落」停在屋頂":"🏢 按 U 降落在屋頂";
+
  h.style.display=txt?"block":"none";if(txt&&h.textContent!==txt)h.textContent=txt;
 }
 const mm={ctx:null,size:150,t:0};
@@ -2297,10 +2435,10 @@ function drawMinimap(dt){
  for(const v of mp.visible.slice(0,30))pin(v.x,v.z,v.type===2?5.5:4.2,v.type===2?"#b45cff":"#ffcf3f",v.type===2?"#fff":"#7a4b00");
  for(const p of mp.active){if(p.me)continue;const a=remotes.get(p.key);if(a)pin(a.vx,a.vz,4.6,MP.CSS[p.c],"#fff");}
  for(const e of gun.en)if(e.alive)pin(e.x,e.z,3.8,"#ff2a2a","#000");
- if(quiz.on)for(const b of xr.id?quiz.balloons:quiz.boxes)pin(b.x,b.z,3.4,"#ff5ab4","#fff");
+ if(quiz.on)for(const b of xr.id?quiz.balloons.filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<86):quiz.boxes)pin(b.x,b.z,3.4,"#ff5ab4","#fff");
  for(const m of parked.vis.values()){const q=tx(m.g.position.x,m.g.position.z);if(Math.hypot(q[0]-R,q[1]-R)<R-4*dpr){g.fillStyle="#2d7ff0";g.fillRect(q[0]-3*dpr,q[1]-3*dpr,6*dpr,6*dpr);}}
  if(gun.on&&pick.near)for(const k of pick.near.slice(0,30))pin(k.x,k.z,k.type==="gun"?4.6:4,k.type==="gun"?"#ff8a00":"#3ddc84",k.type==="gun"?"#000":"#fff");
- if(!driving){const q=tx(car.position.x,car.position.z),dx=q[0]-R,dy=q[1]-R,d=Math.hypot(dx,dy);let qq=q;if(d>R-6*dpr)qq=[R+dx/d*(R-6*dpr),R+dy/d*(R-6*dpr)];
+ if(!driving&&!crash.gone){const q=tx(car.position.x,car.position.z),dx=q[0]-R,dy=q[1]-R,d=Math.hypot(dx,dy);let qq=q;if(d>R-6*dpr)qq=[R+dx/d*(R-6*dpr),R+dy/d*(R-6*dpr)];
   g.fillStyle="#e2342b";g.fillRect(qq[0]-3.5*dpr,qq[1]-3.5*dpr,7*dpr,7*dpr);}
  const head=driving?cState.angle:pState.heading,rel=head-camYaw;
  g.save();g.translate(R,R);g.rotate(-rel);g.beginPath();g.moveTo(0,-7*dpr);g.lineTo(5*dpr,6*dpr);g.lineTo(0,3*dpr);g.lineTo(-5*dpr,6*dpr);g.closePath();
@@ -2312,10 +2450,10 @@ function drawMinimap(dt){
 function frame(){
  if(!running)return;requestAnimationFrame(frame);
  const dt=Math.min(clock.getDelta(),.05);worldTime+=dt;
- const inp=gunInput(input());
+ const inp=crashInput(gunInput(input()));
  if(driving)updateCar(dt,inp);else updatePlayer(dt,inp);
- Snd.engine(driving,cState.fwd);
- updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateGun(dt);updateParked();updateQuiz(dt);updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
+ Snd.engine(driving&&!(VEH[vehType]||VEH.xmas).pedal,cState.fwd);
+ updateMatch(dt);updateChunks();processChunkQueue();updateBots(dt);updateGifts(dt);updateRemotes(dt);updateGun(dt);updateParked();updateCrash(dt);updateQuiz(dt);updateSnow(dt);updateDay(dt);updateCamera(dt);updateSun();
  updateHUD(dt);drawMinimap(dt);
  renderer.render(scene,camera);perfTick(dt);
 }
@@ -2343,7 +2481,7 @@ function init(){
  player=makePlayer(MP.COLORS[mp.color]);player.position.set(-3+(Math.random()-.5)*20,0,8+(Math.random()-.5)*6);vehType=VEH[store.get("veh")]?store.get("veh"):"xmas";car=makeVehicle(vehType);car.position.set(3,0,12);
  updateChunks(true);while(chunkQueue.length)processChunkQueue();
  createBots();createGifts();applyQuality(true);createSnow();applyDay();
- camera.position.set(0,8,-4);clock=new T.Clock();setModeClass();
+ camera.position.set(0,8,-4);clock=new T.Clock();setModeClass();crashSync();
 }
 function startGame(){
  if(started&&!mp.home)return;
@@ -2441,8 +2579,6 @@ window.addEventListener("keydown",e=>{
  if(!running)return;
  keys[e.code]=true;if(e.repeat)return;
  if(e.code==="KeyE"||e.code==="KeyF")enterExit();
- else if(e.code==="KeyU")toggleFlight();
- else if(e.code==="Digit3"&&flight)toggleFlight();
  else if(e.code==="KeyJ")gunShoot();
  else if(e.code==="KeyR")summonCar();
  else if(e.code==="KeyH")horn();
@@ -2475,7 +2611,7 @@ zone.addEventListener("pointerup",endStick);zone.addEventListener("pointercancel
 for(const b of document.querySelectorAll(".tb")){
  const act=b.dataset.act,hold=["jump","up","down","brake","shoot"].includes(act);
  b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add("down");Snd.resume();if(!running)return;
-  if(hold)touch.hold[act]=true;else if(act==="car")enterExit();else if(act==="fly")toggleFlight();else if(act==="horn")horn();else if(act==="summon")summonCar();});
+  if(hold)touch.hold[act]=true;else if(act==="car")enterExit();else if(act==="horn")horn();else if(act==="summon")summonCar();});
  const up=e=>{b.classList.remove("down");if(hold)touch.hold[act]=false;};
  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);
  b.addEventListener("contextmenu",e=>e.preventDefault());
@@ -2505,9 +2641,9 @@ document.addEventListener("pointerup",endPtr);document.addEventListener("pointer
 window.addEventListener("wheel",e=>{if(!started)return;camZoom=clamp(camZoom*(e.deltaY>0?1.08:.93),.55,1.9);},{passive:true});
 document.addEventListener("contextmenu",e=>{if(started)e.preventDefault();});
 
-window.__game={mp,remotes,gun,pick,setVehicle,veh:()=>[vehType,car.position.y],enterExit,get state(){return {started,running,driving,flight,giftsGot,bounced,qLevel,chunks:chunks.size,fps:fpsNow,
+window.__game={mp,remotes,gun,pick,setVehicle,veh:()=>[vehType,car.position.y],enterExit,get state(){return {started,running,driving,giftsGot,bounced,qLevel,chunks:chunks.size,fps:fpsNow,
  calls:renderer&&renderer.info.render.calls,tris:renderer&&renderer.info.render.triangles,pos:focusPos&&player?focusPos().toArray():null};},
- keys,enterExit,tp(){player.position.copy(car.position);player.position.x-=2;},get dayT(){return dayT;},toggleFlight,summonCar,toggleDay,setQualityChoice,pause,resume};
+ keys,enterExit,tp(){player.position.copy(car.position);player.position.x-=2;},get dayT(){return dayT;},summonCar,toggleDay,setQualityChoice,pause,resume};
 })();
 </script>
 </body>
