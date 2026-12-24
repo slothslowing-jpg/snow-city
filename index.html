@@ -1305,7 +1305,7 @@ function renderRooms(){
 }
 function enterRoomCode(code,solo){mp.solo=!!solo;mp.code=code;startGame();}
 // Page version: raise VER together with version.txt on every release. A page that is older than the site or the teacher's page loads itself again.
-const VER=2026122402;
+const VER=2026122403;
 function verReload(v){if(window.claude||!/^http/.test(location.protocol))return false;
  try{if(sessionStorage.getItem("fbc_v")===String(v))return false;sessionStorage.setItem("fbc_v",v);if(mp.joined&&!mp.solo&&/^\d{4}$/.test(mp.code))sessionStorage.setItem("fbc_re",JSON.stringify({c:mp.code,n:mp.name,t:Date.now()}));}catch(e){return false;} // once per version, never in a loop
  location.replace(location.pathname+"?v="+v);return true;}
@@ -2176,7 +2176,7 @@ function mHtml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 function mShow(q){const e=document.createElement("div");e.className="mQ"+(q.q.length<16?" s":"");e.innerHTML="<span>"+mHtml(q.q)+"</span>"+(q.f?'<div class="mF">'+q.f+"</div>":"");return e;}
 function mLabel(ids){const a=ids.map(i=>mB.get(i)).filter(Boolean),i=ids[0];return MB.BK[i[0]].p+" "+mGN[+i[1]]+(i[2]==="a"?"上":"下")+"："+a.slice(0,3).map(u=>u.k+". "+u.n).join("、")+(a.length>3?" 等 "+a.length+" 個單元":"");}
 function mNext(ids){const q=MB.make(ids);xr.q=q;xr.a="m";xr.b++;xr.ans=q.a;xr.msg="";xr.scan=0;xr.deck=[];
- const me=focusPos();for(const b of quiz.balloons){let w=xDeal();if(w===q.a&&Math.hypot(b.x-me.x,b.z-me.z)<14)w=q.o[0];xSet(b,w);} // every balloon shows a choice of the new question; the right one is never right beside the player
+ const me=focusPos();for(const b of quiz.balloons)xSet(b,xDeal(Math.hypot(b.x-me.x,b.z-me.z))); // every balloon shows a choice of the new question
  xTrim(60);}
 function mDraw(n,F){ // balloon text that needs more than one line: fractions and long answers. Returns [width, draw(g, x)] or null.
  const g=document.createElement("canvas").getContext("2d"),m=n.match(/^(?:(\d+)_)?(\d+)\/(\d+)(\D*)$/),put=(g,t,x,y,z)=>{g.font=F(z);g.strokeText(t,x,y);g.fillText(t,x,y);},wd=(t,z)=>{g.font=F(z);return g.measureText(t).width;};
@@ -2189,7 +2189,7 @@ function mDraw(n,F){ // balloon text that needs more than one line: fractions an
 
 /* ---------- times-table race: find the balloon with the right product, 1 point each ---------- */
 const xr={id:0,q:null,c:0,w:0,a:0,b:0,ans:0,wait:0,cool:0,count:0,left:0,done:false,finN:0,shown:0,tm:-1,msg:"",ok:false,key:"",cells:new Map(),deck:[],scan:0,pool:[],mats:new Map()};
-const XM={CELL:30,R:112,BACK:18,MIN:2,TAP:9}; // one balloon per 30 m block, kept within 112 m of the player; an eaten one returns after 18 s
+const XM={CELL:30,R:112,BACK:18,MIN:2,TAP:9,FAR:50}; // one balloon per 30 m block, kept within 112 m of the player; an eaten one returns after 18 s
 function xCfg(){return quizAuto()&&mp.teacher.auto.x?mp.teacher.auto:null;}
 function xTables(au){const t=Array.isArray(au.tb)?au.tb.map(Number).filter(n=>n>=1&&n<=9&&n%1===0):[];return t.length?t:[2,3,4,5,6,7,8,9];}
 function xSave(){try{sessionStorage.setItem("fbc_x",JSON.stringify({id:xr.id,c:xr.c,w:xr.w}));}catch(e){}}
@@ -2224,7 +2224,8 @@ function xMat(n){ // one picture per number, letter or word: a balloon with the 
  g.font=F(big?(num?100:118):76);g.textAlign="center";g.textBaseline="middle";g.lineWidth=12;g.lineJoin="round";g.strokeStyle="rgba(10,18,30,.75)";g.fillStyle="#fff";if(D)D[1](g,X);else{g.strokeText(n,X,big&&!num?96:102);g.fillText(n,X,big&&!num?96:102);}
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;m=new T.SpriteMaterial({map:t,transparent:true,fog:false,alphaTest:.05});m.userData.a=W/256;xr.mats.set(n,m);return m;}
 function xBob(b,me,z){b.g.position.y=1.8+Math.sin(worldTime*1.8+b.x)*.15;const k=clamp(Math.hypot(b.x-me.x,b.z-me.z)/24,1,1.9)*z*2.8;b.g.scale.set(k*b.g.material.userData.a,k,1);} // far ones are drawn larger so that they can be read
-function xDeal(){ // numbers come from a shuffled deck of all products, so every answer is about equally common
+function xDeal(d){if(xr.q&&d<XM.FAR)return xr.q.o[Math.floor(Math.random()*xr.q.o.length)]; // school questions: near the player only wrong answers appear, so the right one has to be run for
+  // numbers come from a shuffled deck of all products, so every answer is about equally common
  if(!xr.deck.length){xr.deck=xr.q?[xr.q.a,...xr.q.o,...(xr.q.o.length<3?xr.q.o:[])]:xr.pool.slice(); // a school question: its own choices, one right answer in every round
   for(let i=xr.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[xr.deck[i],xr.deck[j]]=[xr.deck[j],xr.deck[i]];}}
  return xr.deck.pop();}
@@ -2238,14 +2239,14 @@ function xField(me,M,deal){ // fill the blocks around the player, forget the one
   const key=i+","+j;let c=xr.cells.get(key);if(c&&(c.b||c.t>worldTime))continue;if(!chunkAt(cx,cz))continue;
   if(!c){c={i,j,b:null,t:0};xr.cells.set(key,c);}
   let ok=false;for(let k=0;k<10&&!ok;k++){const x=cx+(Math.random()-.5)*S*.7,z=cz+(Math.random()-.5)*S*.7;if(Math.hypot(x-me.x,z-me.z)<14||!chunkAt(x,z)||blocked(x,z,.9)||groundAt(x,z,.6)>=.6)continue;
-   ok=true;const nr=deal(),g=new T.Sprite(xMat(nr));g.scale.set(2.8*g.material.userData.a,2.8,1);g.position.set(x,1.8,z);scene.add(g);c.b={x,z,w:String(nr),g,cell:c};quiz.balloons.push(c.b);}
+   ok=true;const nr=deal(Math.hypot(x-me.x,z-me.z)),g=new T.Sprite(xMat(nr));g.scale.set(2.8*g.material.userData.a,2.8,1);g.position.set(x,1.8,z);scene.add(g);c.b={x,z,w:String(nr),g,cell:c};quiz.balloons.push(c.b);}
   if(!ok)c.t=worldTime+6;}
 }
 function xFar(me,ok){const front=b=>(b.x-me.x)*Math.sin(camYaw)+(b.z-me.z)*Math.cos(camYaw)>0?1:0;return quiz.balloons.filter(ok).map(b=>[front(b)+Math.random()*.6,b]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]);} // balloons to change, those behind the camera last so that pop() takes them first
 function xRace(me){xField(me,XM,xDeal);
  // the right answer is always somewhere in reach, but far enough away to have to run
  const d=b=>Math.hypot(b.x-me.x,b.z-me.z);let have=quiz.balloons.filter(b=>b.w===String(xr.ans)).length;
- if(have<XM.MIN){const far=xFar(me,b=>b.w!==String(xr.ans)&&d(b)>35);
+ if(have<XM.MIN){const far=xFar(me,b=>b.w!==String(xr.ans)&&d(b)>(xr.q?XM.FAR:35));if(xr.q&&!have&&!far.length)far.push(...quiz.balloons.slice().sort((a,b)=>d(a)-d(b)).slice(-1)); // nothing that far away: the farthest one
   while(have<XM.MIN&&far.length){xSet(far.pop(),xr.ans);have++;}}
 }
 function xTake(i){const bl=quiz.balloons[i];if(!bl||xr.wait>0||xr.cool>0||xr.count>0||xr.done||!xr.ans)return;
