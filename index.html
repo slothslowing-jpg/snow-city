@@ -245,6 +245,24 @@ body.xmode #qzQ{font-size:34px;font-variant-numeric:tabular-nums}body.xmode #qzQ
 @media (max-height:500px){body.xmode #qzQ{font-size:26px}body.xmode #qzQ small{font-size:12px}}
 #xBoard{display:none;margin-top:4px;border-top:1px solid rgba(255,255,255,.15);padding-top:4px;font-size:13px}
 #xBoard div{display:flex;gap:8px;white-space:nowrap}#xBoard span{flex:1;overflow:hidden;text-overflow:ellipsis;max-width:9em}#xBoard b{font-variant-numeric:tabular-nums}#xBoard .me{color:#ffd76a}
+@media (max-width:600px) and (orientation:portrait){ /* the question goes below the top buttons */
+ body.quiz:not(.xmode) #quizBar{top:calc(80px + env(safe-area-inset-top));width:94vw}body.quiz:not(.xmode) #message{top:calc(290px + env(safe-area-inset-top))}body.quiz:not(.xmode) #minimap{top:calc(338px + env(safe-area-inset-top))}}
+/* chat */
+#chatFeed{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;width:min(340px,46vw);pointer-events:none;display:none;flex-direction:column;gap:4px;align-items:flex-start}
+.cl{font-size:14px;line-height:1.45;overflow-wrap:anywhere;color:#fff}.cl b{margin-inline-end:6px}.cl.sys{color:#ffe27a}
+#chatFeed .cl{background:rgba(14,26,38,.72);border-radius:10px;padding:3px 10px;max-width:100%}
+@media (max-width:760px){#chatFeed,#chat{bottom:calc(112px + env(safe-area-inset-bottom))}}
+body.touch #chatFeed{bottom:calc(42vh + env(safe-area-inset-bottom))}body.touch #chatFeed .cl{font-size:13px}
+#chat{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));z-index:12;width:min(360px,94vw);padding:10px;display:none;flex-direction:column;gap:8px;background:rgba(14,26,38,.92)}
+body.touch #chat{top:calc(8px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:min(440px,94vw)}
+#chatHead{display:flex;align-items:center;gap:8px;font-weight:900}#chatHead span{flex:1}#chatHead button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:9px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}
+#chatLog,#tcLog{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:3px}#chatLog{height:min(170px,24vh)}
+.chatIn{display:flex;gap:6px}.chatIn input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:#14263a;color:#fff;-webkit-user-select:text;user-select:text}.chatIn .btn{padding:8px 16px;font-size:15px}
+#chatQuick{display:flex;flex-wrap:wrap;gap:5px}#chatQuick button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;min-height:34px;padding:3px 11px;cursor:pointer}
+#chat small{color:#a9c3d4;font-size:12px}#chat.off .chatIn,#chat.off #chatQuick{opacity:.4;pointer-events:none}
+#bChat{position:relative}#chatN{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e2453b;font-size:11px;font-weight:900;line-height:18px;padding:0 4px;display:none}
+#tChat{grid-column:1/-1}#tcLog{height:210px;margin-bottom:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}#tcLog .cl{display:flex;gap:8px;align-items:center;font-size:15px}#tcLog .cl span{flex:1}
+#teacher #tChat label input{min-width:0;width:20px}#tChat .mini{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:8px;min-height:32px;padding:3px 10px;cursor:pointer}#tcMute{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 #xEnd{display:none}#xEnd .card{max-width:420px;width:100%;padding:20px 22px;text-align:center;max-height:100%;overflow:auto;touch-action:pan-y}
 #xRank{list-style:none;margin:0 0 12px;padding:0;text-align:start}#xRank li{display:flex;gap:10px;padding:7px 10px;border-radius:10px;font-weight:700;font-size:16px}
 #xRank li.win{background:rgba(255,215,106,.18)}#xRank li.me{outline:2px solid #ffd76a}#xRank span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xRank em{font-style:normal;color:#ffd76a}
@@ -315,15 +333,20 @@ body.touch.playing.gunmode #tbShoot{display:flex}
 <div id="banner" class="panel"></div>
 <div id="topbar">
  <claude-share></claude-share>
+ <button class="ib panel" id="bChat" title="聊天 (Enter)" aria-label="聊天" style="display:none">💬<i id="chatN" style="font-style:normal"></i></button>
  <button class="ib panel" id="bDay" title="日夜切換 (N)">🌙</button>
  <button class="ib panel" id="bFull" title="全螢幕">⛶</button>
  <button class="ib panel" id="bMenu" title="暫停／設定 (P)">⏸</button>
 </div>
 <canvas id="minimap" width="150" height="150"></canvas>
 <div id="message" class="panel"></div>
+<div id="chatFeed" aria-live="polite"></div>
+<div id="chat" class="panel"><div id="chatHead"><span>💬 聊天室</span><button type="button" id="chatHide"></button><button type="button" id="chatX" aria-label="關閉聊天">✕</button></div>
+ <div id="chatLog"></div><div id="chatQuick"></div>
+ <div class="chatIn"><input id="chatT" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，最多 40 字" aria-label="聊天訊息"><button type="button" class="btn" id="chatGo">送出</button></div><small id="chatInfo"></small></div>
 <div id="combo"></div>
 <div id="hint" class="panel"></div>
-<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
+<div id="keys" class="panel"><kbd>WASD</kbd> 移動 <kbd>Shift</kbd> 跑 <kbd>Space</kbd> 跳/甩尾 <kbd>E</kbd> 上下車 <kbd>R</kbd> 叫車 <kbd>N</kbd> 日夜 <kbd>Enter</kbd> 聊天 <kbd>P</kbd> 暫停・拖曳滑鼠轉視角</div>
 
 <div id="touchUI">
  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
@@ -380,6 +403,10 @@ body.touch.playing.gunmode #tbShoot{display:flex}
    <section class="panel tBox"><h3>② 目前狀況</h3><div id="tNow">還沒出題</div>
     <h3>③ 學生作答與排名</h3><div class="tRow engOnly"><label><input type="checkbox" id="tAuto"> 自動批改（學生送出就直接判對錯）</label><button class="btn alt" id="tGradeAll">依系統判斷全部批改</button></div>
     <div id="tAns"></div></section>
+   <section class="panel tBox" id="tChat"><h3>④ 聊天室</h3>
+    <div class="tRow"><label><input type="checkbox" id="tcOn" checked> 開放學生聊天</label><button type="button" class="mini" id="tcClr">🧹 清空聊天</button></div>
+    <div id="tcLog"></div><div class="chatIn"><input id="tcT" maxlength="40" autocomplete="off" placeholder="對全班說話，最多 40 字" aria-label="對全班說話"><button type="button" class="btn" id="tcGo">送出</button></div>
+    <div id="tcMute"></div></section>
   </div>
  </div>
 </div>
@@ -1244,13 +1271,13 @@ function mpHostName(){const h=mp.active[0];return h?h.n:"";}
 function mpRestart(){if(!mpIsHost())return;mp.rs=Date.now()+3500;mpPush({rs:mp.rs});}
 function mpRoomPeers(){return mp.joined&&!mp.solo?mp.lobby.filter(q=>q.sameTab||(q.presence&&q.presence.rm===mp.code)):[];}
 async function mpEnterRoom(){
- mp.rd=false;mp.j=Date.now();mp.joined=true;mp.r=-1;mp.rs=0;mp.g=[];mp.lastCount=99;
+ chReset();mp.rd=false;mp.j=Date.now();mp.joined=true;mp.r=-1;mp.rs=0;mp.g=[];mp.lastCount=99;
  mp.R=mp.room;mp.peers=mpRoomPeers();
  for(const q of mp.peers)if(!q.sameTab)mpAdoptRestart(q.presence.rs);
  mpPush(mpFull());
 }
 function mpLeaveRoom(){quiz.solo=false;const wasSolo=mp.solo;mp.solo=false;mp.joined=false;if(wasSolo){mp.rs=0;mp.peers=[];mp.R=null;return;}mp.rs=0;mp.peers=[];mp.R=null;
- if(mp.room)mp.room.presence({rm:null,n:null,g:null,rs:null,r:null}).catch(()=>{});}
+ if(mp.room)mp.room.presence({rm:null,n:null,g:null,rs:null,r:null,ct:null}).catch(()=>{});}
 function mpRooms(){const m=new Map();
  mp.tRooms=new Set();for(const q of mp.lobby){if(q.sameTab||q.kind!=="viewer")continue;const s=q.presence;if(!s||typeof s.rm!=="string"||!/^\d{4}$/.test(s.rm))continue;if(s.role==="t"){mp.tRooms.add(s.rm);continue;}m.set(s.rm,(m.get(s.rm)||0)+1);}
  for(const c of mp.tRooms)if(!m.has(c))m.set(c,0);
@@ -1897,7 +1924,7 @@ function xEndShow(rk,goal,au){ // rk is the teacher's final list: [peer, name, p
 $("xEndOk").addEventListener("click",()=>{$("xEnd").style.display="none";});
 
 /* ---------- teacher screen ---------- */
-const tch={on:false,qz:null,gr:{},sc:{},base:{},rt:{},hist:[],auto:null,fin:[],adj:{},stl:{},ev:null,mem:[],goals:{solo:10,team:30},tops:{solo:"3",team:"1"}}; // mem: who is in which team, {p:peer,n:name,t:team,l:points now,b:points from before a lost page,w:wrong}
+const tch={on:false,qz:null,gr:{},sc:{},base:{},rt:{},hist:[],auto:null,fin:[],adj:{},stl:{},ev:null,cs:{on:1,del:[],mute:[],clr:0,m:[]},muted:[],mem:[],goals:{solo:10,team:30},tops:{solo:"3",team:"1"}}; // mem: who is in which team, {p:peer,n:name,t:team,l:points now,b:points from before a lost page,w:wrong}
 function tGoalPts(){return tch.auto?tch.auto.goal:+$("tGoal").value||50;} // a running game keeps the target it started with
 function rankPts(r,n){return Math.max(1,Math.round(5*(n-r)/Math.max(1,n)));} // 5 points at most // r = 0 for the first, n = number of students
 function teacherPush(){if(!mp.room)return;mp.room.presence({rm:mp.code,n:mp.name||"老師",role:"t",j:mp.j,md:"quiz",qz:tch.auto?null:tch.qz,gr:tch.gr,sc:tch.sc,auto:tch.auto,gl:tGoalPts(),fin:tch.fin,adj:tch.adj,ev:tch.ev}).catch(()=>{});}
@@ -1905,7 +1932,7 @@ function teacherStart(){
  const used=mpRooms();let code;do{code=String(1000+Math.floor(Math.random()*9000));}while(used.has(code));
  const nm=$("mpName").value.trim().slice(0,8);mp.name=nm||"老師";mp.code=code;mp.role="t";mp.joined=true;mp.j=Date.now();tch.on=true;
  $("loading").style.display="none";$("teacher").style.display="block";$("tCode").textContent="房間代碼 "+code+"：請學生輸入這 4 個數字加入";
- teacherList();teacherPush();teacherTimesUi();teacherRender();}
+ teacherList();teacherPush();teacherChatPush();teacherTimesUi();teacherRender();}
 function teacherTotal(s){const au=tch.auto;if(au){const ap=s.presence.ap;return (ap&&+ap.id===au.id?+ap.p||0:0)+(tch.adj[s.peer]||0);}return tch.sc[s.peer]||0;}
 function teacherSteals(st){let ch=false;
  for(const s of st){const o=s.presence.stl;if(!o||o.rm!==mp.code)continue;const k=+o.k||0,seen=tch.stl[s.peer]||0;if(k<=seen)continue;tch.stl[s.peer]=k;ch=true;
@@ -2064,8 +2091,86 @@ $("tCustom").addEventListener("click",()=>{const zh=$("tZh").value.trim().slice(
  teacherAsk({id:Date.now(),t:en.includes(" ")?"s":"w",zh,en,b:""});$("tZh").value="";$("tEn").value="";});
 $("tGradeAll").addEventListener("click",()=>{const q=tch.qz;if(!q)return;for(const s of teacherStudents()){const a=s.presence.qa;if(a&&+a.id===q.id)teacherGrade(s.peer,a,qCheck(q,Array.isArray(a.w)?a.w.map(String):[]));}teacherPush();teacherRender(true);});
 $("tLeave").addEventListener("click",()=>{if(mp.room)mp.room.presence({rm:null,n:null,role:null,qz:null,gr:null,sc:null}).catch(()=>{});location.reload();});
-setInterval(()=>{if(tch.on)teacherRender();},400);
+setInterval(()=>{if(tch.on){teacherRender();teacherChat();}},400);
 setInterval(()=>{if(tch.on)teacherPush();},4000);
+
+/* ---------- chat: everyone's last few lines travel with their room state ---------- */
+const CH={LEN:40,KEEP:5,GAP:1500,LOG:80,SHOW:9000,QUICK:["👍","加油！","在哪裡？","等我一下","找到了！","謝謝"]};
+// ct.mine = [[number, text], …]; ct.last = newest number seen per sender; the teacher's page also publishes cs = {on, del, mute, clr, m}
+const ct={mine:[],last:new Map(),log:[],n:0,sent:0,open:false,unread:0,hide:store.get("chatHide",false)===true,cs:null,clr:-1,key:"",say:""};
+const chBad=/幹你|幹您|操你|肏|他媽|她媽|你媽的|媽的|靠北|靠杯|靠腰|雞掰|機掰|雞巴|王八蛋|婊|賤人|白[痴癡]|智障|腦殘|低能|去死|廢物|f+u+c+k+\w*|s+h+i+t+|b+i+t+c+h+|asshole/gi;
+function chClean(t){return String(t).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim().slice(0,CH.LEN).replace(/(https?:\/\/|www\.)\S*/gi,"（連結）").replace(chBad,m=>"＊".repeat(Math.min(m.length,4)));}
+function chMuted(peer){return !!ct.cs&&Array.isArray(ct.cs.mute)&&ct.cs.mute.includes(peer);}
+function chOff(){return !!ct.cs&&!ct.cs.on;}
+function chAdd(e){ct.log.push(e);if(ct.log.length>CH.LOG)ct.log.shift();if(!e.me&&!ct.open&&!ct.hide)ct.unread++;ct.key="";}
+function chWipe(){ct.log=[];ct.mine=[];ct.unread=0;ct.key="";}
+function chReset(){chWipe();ct.last.clear();ct.cs=null;ct.clr=-1;chOpen(false);}
+function chSend(raw){ // returns why it was not sent, or ""
+ const t=chClean(raw),now=Date.now();if(!t)return "";
+ if(!tch.on&&chOff())return "老師已關閉聊天";if(!tch.on&&chMuted(mp.myPeer))return "老師暫停了你的發言";
+ if(now-ct.sent<CH.GAP)return "說太快了，等一下再送";
+ ct.sent=now;ct.n=Math.max(now,ct.n+1);ct.mine.push([ct.n,t]);if(ct.mine.length>CH.KEEP)ct.mine.shift();
+ chAdd({id:mp.myPeer+":"+ct.n,p:mp.myPeer,n:mp.name,c:tch.on?-1:myColor(),t,me:true,at:performance.now()});
+ if(tch.on)teacherChatPush();else mpPush({ct:ct.mine});return "";}
+function chPoll(){ // read new lines out of everyone's state
+ const T=tch.on?null:mp.peers.find(q=>!q.sameTab&&q.presence&&q.presence.role==="t"),cs=T&&T.presence.cs&&typeof T.presence.cs==="object"?T.presence.cs:null;
+ if(tch.on)ct.cs=tch.cs;else{ct.cs=cs;
+  if(cs){const k=+cs.clr||0;if(ct.clr<0)ct.clr=k;else if(k!==ct.clr){ct.clr=k;for(const q of mp.peers)chNew(q,q===T);chWipe();mpPush({ct:null});}
+   const del=Array.isArray(cs.del)?cs.del:[];if(del.length&&ct.log.some(e=>del.includes(e.id))){ct.log=ct.log.filter(e=>!del.includes(e.id));const m=ct.mine.filter(e=>!del.includes(mp.myPeer+":"+e[0]));if(m.length!==ct.mine.length){ct.mine=m;mpPush({ct:m});}ct.key="";}}}
+ const got=[],del=ct.cs&&Array.isArray(ct.cs.del)?ct.cs.del:[];
+ for(const q of mp.peers){if(q.sameTab||!q.presence)continue;const tr=q===T;if(!tr&&q.presence.role==="t")continue;
+  const nm=typeof q.presence.n==="string"?q.presence.n.slice(0,8):"";if(!nm.trim())continue;
+  for(const [n,t] of chNew(q,tr)){const id=q.peer+":"+n;if(del.includes(id)||(!tr&&(chOff()||chMuted(q.peer))))continue;
+   const x=xTeam(q.peer);got.push({id,p:q.peer,n:tr?"👩‍🏫 "+(nm==="老師"?nm:nm+"（老師）"):nm,c:tr?-1:x<0?(q.presence.c|0)&7:x,t,me:false,at:performance.now(),k:n});}}
+ got.sort((a,b)=>a.k-b.k).forEach(chAdd);
+ if(got.length)Snd.tone(880,.06,"sine",.06);
+ chUi();}
+function chNew(q,tr){const src=tr?(q.presence.cs&&q.presence.cs.m):q.presence.ct,out=[];if(q.sameTab||!Array.isArray(src))return out;
+ const last=ct.last.get(q.peer)||0;let top=last;
+ for(const e of src.slice(-CH.KEEP)){if(!Array.isArray(e)||typeof e[1]!=="string")continue;const n=+e[0];if(!isFinite(n)||n<=last)continue;if(n>top)top=n;const t=chClean(e[1]);if(t)out.push([n,t]);}
+ ct.last.set(q.peer,top);return out;}
+function chLine(e){const d=document.createElement("div"),b=document.createElement("b"),x=document.createElement("span");d.className="cl"+(e.c<0?" sys":"");b.textContent=e.n+"：";
+ if(e.c>=0)b.style.color="color-mix(in srgb,"+MP.CSS[e.c]+" 60%,#fff)";x.textContent=e.t;d.append(b,x);return d;}
+function chFill(box,make){const low=box.scrollHeight-box.scrollTop-box.clientHeight<40;box.textContent="";
+ if(!ct.log.length){const p=document.createElement("small");p.textContent="還沒有人說話";box.append(p);}for(const e of ct.log)box.append(make(e));if(low)box.scrollTop=box.scrollHeight;}
+function chUi(){
+ if(tch.on)return;
+ const on=started&&mp.joined&&!mp.solo&&!mp.home,now=performance.now(),off=chOff(),mute=chMuted(mp.myPeer);
+ if(!on&&ct.open)chOpen(false);
+ const fresh=ct.log.filter(e=>now-e.at<CH.SHOW).slice(-4),key=JSON.stringify([on,ct.open,ct.hide,off,mute,ct.unread,ct.log.length,ct.log.length&&ct.log[ct.log.length-1].id,fresh.map(e=>e.id),!!ct.cs,ct.say]);
+ if(key===ct.key)return;ct.key=key;
+ $("bChat").style.display=on?"flex":"none";$("chatN").style.display=ct.unread?"block":"none";$("chatN").textContent=ct.unread>9?"9+":ct.unread;
+ const F=$("chatFeed");F.style.display=on&&!ct.open&&!ct.hide&&fresh.length?"flex":"none";F.textContent="";for(const e of fresh)F.append(chLine(e));
+ $("chat").style.display=ct.open?"flex":"none";if(!ct.open)return;
+ $("chat").classList.toggle("off",off||mute);chFill($("chatLog"),chLine);$("chatHide").textContent=ct.hide?"🔔 顯示新訊息":"🔕 不顯示新訊息";
+ $("chatInfo").textContent=ct.say||(off?"老師已關閉聊天":mute?"老師暫停了你的發言":ct.cs?"全班和老師都看得到你說的話":"房間裡的人都看得到，不要說出個人資料");}
+function chOpen(v){if(v&&(!started||!mp.joined||mp.solo||mp.home))return;ct.open=v;ct.key="";ct.say="";if(v){ct.unread=0;for(const k in keys)keys[k]=false;touch.hold={};}
+ if(!tch.on)chUi();if(v){$("chatLog").scrollTop=1e6;if(!chOff())$("chatT").focus({preventScroll:true});}else if(document.activeElement===$("chatT"))$("chatT").blur();}
+function chSubmit(text,box){const why=chSend(text);if(!why&&box)box.value="";ct.say=why;ct.key="";if(why)setTimeout(()=>{ct.say="";ct.key="";},2000);
+ if(!why&&!document.body.classList.contains("touch"))chOpen(false);else chUi();if(!why)$("chatLog").scrollTop=1e6;}
+function chKeys(el,go,esc){el.addEventListener("keydown",e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return; // Enter that only confirms a Chinese word
+  if(e.key==="Enter"){e.preventDefault();go();}else if(e.key==="Escape"&&esc)esc();});}
+$("chatQuick").innerHTML=CH.QUICK.map(q=>'<button type="button">'+q+'</button>').join("");
+$("chatQuick").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chSubmit(b.textContent);});
+$("bChat").addEventListener("click",()=>chOpen(!ct.open));$("chatX").addEventListener("click",()=>chOpen(false));
+$("chatHide").addEventListener("click",()=>{ct.hide=!ct.hide;store.set("chatHide",ct.hide);ct.key="";chUi();});
+$("chatGo").addEventListener("click",()=>chSubmit($("chatT").value,$("chatT")));
+chKeys($("chatT"),()=>{if($("chatT").value.trim())chSubmit($("chatT").value,$("chatT"));else chOpen(false);},()=>chOpen(false));
+// teacher's side: sees every line, can switch chat off, silence a student, delete a line or clear everything
+function teacherChatPush(){tch.cs.m=ct.mine;if(mp.room)mp.room.presence({cs:tch.cs}).catch(()=>{});tcKey="";teacherChat();}
+let tcKey="";
+function teacherChat(){
+ const st=teacherStudents(),cs=tch.cs;
+ for(const m of tch.muted){const s=st.find(s=>s.peer===m.p)||(st.find(s=>s.presence.n.slice(0,8)===m.n&&!tch.muted.some(o=>o.p===s.peer)));if(s&&s.peer!==m.p){m.p=s.peer;cs.mute=tch.muted.map(m=>m.p);teacherChatPush();return;}} // silenced student came back after a reload
+ chPoll();
+ const key=JSON.stringify([ct.log.map(e=>e.id),cs.on,tch.muted]);if(key===tcKey)return;tcKey=key;
+ chFill($("tcLog"),e=>{const d=chLine(e);const add=(t,l,f)=>{const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=t;b.setAttribute("aria-label",l);b.addEventListener("click",f);d.append(b);};
+  add("🗑 刪除","刪除這則訊息",()=>{ct.log=ct.log.filter(x=>x!==e);cs.del=cs.del.concat(e.id).slice(-60);ct.mine=ct.mine.filter(m=>mp.myPeer+":"+m[0]!==e.id);teacherChatPush();});
+  if(!e.me&&!tch.muted.some(m=>m.p===e.p))add("🔇 禁言","禁止 "+e.n+" 發言",()=>{tch.muted.push({p:e.p,n:e.n});cs.mute=tch.muted.map(m=>m.p);teacherChatPush();});return d;});
+ const M=$("tcMute");M.textContent=tch.muted.length?"禁言中：":"";for(const m of tch.muted){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=m.n+"　解除";b.addEventListener("click",()=>{tch.muted=tch.muted.filter(x=>x!==m);cs.mute=tch.muted.map(m=>m.p);teacherChatPush();});M.append(b);}}
+{const go=()=>{const i=$("tcT");if(!chSend(i.value)){i.value="";$("tcLog").scrollTop=1e6;}};$("tcGo").addEventListener("click",go);chKeys($("tcT"),go);
+ $("tcOn").addEventListener("change",()=>{tch.cs.on=$("tcOn").checked?1:0;teacherChatPush();});
+ $("tcClr").addEventListener("click",()=>{tch.cs.clr=Date.now();chWipe();teacherChatPush();});}
 
 /* ---------- match flow: claims, scores, timer, results ---------- */
 let mpHud=0;
@@ -2089,6 +2194,7 @@ function updateMatch(dt){
  if(mp.joined&&phase==="end"&&mp.lastFinal!==r){mp.lastFinal=r;const mine=mp.scores.get(mp.myPeer)||0;if(mine>best){best=mine;store.set("best",best);}}
  // HUD bits (5 times a second)
  mpHud-=dt;if(mpHud>0)return;mpHud=.2;
+ if(mp.joined&&!mp.solo)chPoll();else chUi();
  const show=started&&!mp.home,host=mpIsHost();
  const tm=$("mTimer");tm.style.display=show?"block":"none";tm.classList.remove("hurry");
  if(phase==="play"){const left=Math.ceil((MP.PLAY-t)/1000);tm.textContent="⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");tm.classList.toggle("hurry",left<=30);}
@@ -2582,7 +2688,7 @@ $("btnSolo").addEventListener("click",()=>enterRoomCode("單機",true));
 $("btnJoin").addEventListener("click",joinTyped);
 function goHome(){
  pause(false);mp.home=true;mpLeaveRoom();
- for(const id of ["menu","result","hud","keys","mTimer","banner","minimap","hint","wait"])$(id).style.display="none";
+ for(const id of ["menu","result","hud","keys","mTimer","banner","minimap","hint","wait","chat","chatFeed"])$(id).style.display="none";
  $("topbar").style.display="none";document.body.classList.remove("playing");
  const btn=$("start");btn.disabled=false;btn.textContent="加入對戰";
  $("mpName").value=mp.name;for(const x of $("mpColors").children)x.setAttribute("aria-pressed",+x.dataset.i===mp.color);
@@ -2636,6 +2742,7 @@ window.addEventListener("keydown",e=>{
  if(!started||mp.home)return;
  if(e.code==="Escape"||e.code==="KeyP"){if(running)pause(true);else resume();return;}
  if(!running)return;
+ if((e.key==="Enter"||e.code==="KeyT")&&!e.repeat&&!mp.solo&&(!e.target||e.target.tagName!=="BUTTON")){e.preventDefault();chOpen(true);return;}
  keys[e.code]=true;if(e.repeat)return;
  if(e.code==="KeyE"||e.code==="KeyF")enterExit();
  else if(e.code==="KeyJ")gunShoot();
